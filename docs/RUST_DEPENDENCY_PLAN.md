@@ -18,6 +18,7 @@
 | `sha2` | **必选** | 未修改部件字节保持校验（前后 SHA-256 对比） | `docs/OOXML_MODULE_DESIGN.md` 第 5.2 节指标 |
 | `tempfile` | **必选** | 原子写回（tempfile + persist） | 上游 `oxml/Cargo.toml:14`；`archive.rs:284-287` |
 | `clap` | **M3 引入** | CLI 参数 | M3 交付 CLI；上游 `Cargo.toml` workspace 亦用 clap |
+| `cfb` | **M2.5 已引入** | CFB/OLE2 只读解包 | 纯 Rust、MIT、离线缓存可用 |
 | `rayon` | **可选** | 批量文件并行处理 | 暂缓；M3 批量实测性能后再定 |
 | `encoding_rs` | **V1 后** | 非 UTF-8 XML/旧格式编码 | OOXML 主体为 UTF-8；暂不需要 |
 | **`sxd-xpath`** | **不采用** | — | 见第 3 节决策记录 |
@@ -53,7 +54,8 @@ apps/redactor-cli ──► redactor-pipeline ──► redactor-recognition
         │                    │                      │
         │                    ├──► office-engine ──► docx-engine ─┐
         │                    │                  ├──► xlsx-engine ┤──► ooxml-core (zip/quick-xml)
-        │                    │                  └──► pptx-engine ┘
+        │                    │                  ├──► pptx-engine ┘
+        │                    │                  └──► legacy-engine ─► cfb
         │                    └──► text-mapping-engine (regex)
         └──► redactor-security / redactor-config
 ```

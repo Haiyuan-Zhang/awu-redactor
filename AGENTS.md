@@ -28,7 +28,7 @@
 - M0 源码移植审计已完成，记录见 `docs/M0_PLAN.md`、`research/UPSTREAM_SNAPSHOT.md`。
 - M1 OOXML Core 已完成，记录见 `docs/M1_PLAN.md`。
 - 当前实现 `docx-engine` / `xlsx-engine` / `pptx-engine`，并接入 `text-mapping-engine` 与 `ooxml-core`。
-- **当前进度**：M2 原生 OOXML 三格式引擎、DOCX revisions/numbering/glossary、XLSX/PPTX 剩余载体范围确认均已完成；`tests/office/` 已接入 100 份合成正常语料和 20 份边界/损坏/恶意语料回归。下一步为 M2.5 Legacy 兼容层或 M3 脱敏引擎。
+- **当前进度**：M2 原生 OOXML 三格式引擎、DOCX revisions/numbering/glossary、XLSX/PPTX 剩余载体范围确认均已完成；M2.5 Legacy 兼容层已完成 `.doc -> .docx`、`.xls -> .xlsx`、CFB 文本提取和转换报告；`tests/office/` 已接入 100 份合成正常语料和 20 份边界/损坏/恶意语料回归。下一步进入 M3 脱敏引擎。
 - M2.5 Legacy 兼容层按 `docs/LEGACY_FORMAT_PLAN.md` 后续实施，不阻塞原生 OOXML 三格式引擎。
 - 每条研究结论仍须标注证据：`ref/<仓库名>/<文件路径>:<行号>`。
 
@@ -82,7 +82,7 @@
 
 ## 里程碑顺序
 
-M0 源码移植审计（已完成）→ M1 OOXML Core（已完成）→ M2 三个 Office Engine（当前）→ M3 脱敏引擎 → M4 安全与 GUI → M5 发行。
+M0 源码移植审计（已完成）→ M1 OOXML Core（已完成）→ M2 三个 Office Engine（已完成）→ M2.5 Legacy 兼容层（已完成）→ M3 脱敏引擎（当前）→ M4 安全与 GUI → M5 发行。
 
 - **不跳阶段。**
 - 每个里程碑结束时：跑全部相关测试 → 更新文档 → 报告完成项 → 报告已知限制 → 明确下一里程碑。

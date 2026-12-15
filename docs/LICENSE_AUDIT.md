@@ -94,6 +94,7 @@
 - **Foldly 直接依赖**（`ref/Foldly/Cargo.toml` `[workspace.dependencies]`）：serde、serde_json、thiserror、anyhow、clap、quick-xml、roxmltree、zip、lopdf、hayro、tokio、axum、tracing、tracing-subscriber、colored、tempfile、uuid、time、sha2、unicode-segmentation、office_oxide 等。
   - 其中 `axum`（HTTP）与 `tokio`（异步运行时）属**服务端/Watch 模式**，`office_oxide` 仅用于 `officecli` 的旧格式转换（`ref/Foldly/crates/officecli/src/commands/convert.rs`）——**均不进入我方引擎依赖**。
   - 各 crate 许可证**尚未逐项核实**：T7 用 `cargo-license`/`cargo-deny` 在 vendor 时生成清单，写入 `LICENSES/THIRD-PARTY.md`；任何 copyleft（GPL/AGPL/LGPL）依赖必须剔除或隔离。
+- **我方 M2.5 新增依赖**：`cfb 0.14.0`（MIT，`~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cfb-0.14.0/LICENSE`），用于只读 CFB/OLE2 解包；转换器本身为自研文本级实现，不使用 `office_oxide` 或 LibreOffice。
 
 ---
 

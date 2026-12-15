@@ -6,6 +6,7 @@ members = [
     "crates/docx-engine",
     "crates/xlsx-engine",
     "crates/pptx-engine",
+    "crates/legacy-engine",
 ]
 resolver = "2"
 

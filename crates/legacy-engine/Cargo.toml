@@ -1,0 +1,18 @@
+[package]
+name = "legacy-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Offline Redactor legacy DOC/XLS CFB text extraction and upgrade-to-OOXML compatibility layer"
+
+[dependencies]
+cfb = "=0.14.0"
+docx-engine = { path = "../docx-engine" }
+office-engine = { path = "../office-engine" }
+ooxml-core = { path = "../ooxml-core" }
+thiserror = "=2.0.21"
+xlsx-engine = { path = "../xlsx-engine" }
+zip = "=2.2.0"
+
+[dev-dependencies]
+tempfile = "=3.27.0"

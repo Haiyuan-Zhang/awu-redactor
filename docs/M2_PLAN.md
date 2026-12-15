@@ -90,7 +90,7 @@ PPTX 测试：`crates/pptx-engine/tests/pptx_engine.rs`（7 项全绿）。
 | 替换位置基于原始文本，避免偏移漂移 | ✅ `plan_replacements` 一次性规划 | 执行写回按 span/node-local 范围应用，必要时从后向前处理 |
 | 不复制整个 OfficeCLI，不依赖外部进程/.NET | ✅ 纯 Rust Workspace | `docx-engine` 自研实现，仅参考公开结构与上游证据 |
 
-结论：`text-mapping-engine` 的核心抽象与 `design.md` 一致；`docx-engine` 已落实跨 Run 切分和 XML 局部写回。M2 原生 OOXML 引擎、范围确认与语料回归已完成，下一步进入 M2.5 Legacy 兼容层或 M3 脱敏引擎。
+结论：`text-mapping-engine` 的核心抽象与 `design.md` 一致；`docx-engine` 已落实跨 Run 切分和 XML 局部写回。M2 原生 OOXML 引擎、范围确认与语料回归已完成，M2.5 Legacy 兼容层也已完成，下一步进入 M3 脱敏引擎。
 
 ---
 
@@ -130,3 +130,15 @@ CARGO_HOME=/tmp/cargo-home cargo test --offline
 CARGO_HOME=/tmp/cargo-home cargo clippy --offline --all-targets -- -D warnings
 cargo fmt --check
 ```
+
+---
+
+## 5. M2.5 Legacy 兼容层（已完成）
+
+- [x] CFB/OLE2 只读解包与 `WordDocument` / `Workbook` 文本提取。
+- [x] `.doc -> .docx`、`.xls -> .xlsx` 文本级升级输出，原文件不修改。
+- [x] 报告字段：`format_upgraded`、`conversion_engine`、`dropped_carriers`、`legacy_text`、`converted_text`。
+- [x] 输出 OOXML 由原生 DOCX/XLSX 引擎重新打开、提取和结构校验。
+- [x] 10 份 `.doc` + 10 份 `.xls` 合成 CFB 回归，动态生成并覆盖转换、对比和原文件完整性。
+
+已知限制：当前转换器是离线自研 `minimal-cfb-text-v1`，只保证文本级脱敏；legacy 样式、公式、图表、对象、修订等二进制载体进入 `dropped_carriers` / `INCOMPLETE`。

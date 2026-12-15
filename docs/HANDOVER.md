@@ -154,7 +154,7 @@
 cargo test --offline --workspace
 ```
 
-结果：**58 项全部通过**。
+结果：**62 项全部通过**。
 
 分布：
 
@@ -165,6 +165,7 @@ cargo test --offline --workspace
 | `docx-engine` | 14 |
 | `xlsx-engine` | 10 |
 | `pptx-engine` | 7 |
+| `legacy-engine` | 4 |
 
 其他验证：
 
@@ -202,7 +203,7 @@ git diff --check
 ### 通用
 
 - `tests/office/` 已接入 100 份离线合成正常语料和 20 份 `broken/` 边界/损坏/恶意语料回归。
-- Legacy `.doc` / `.xls` 兼容层属于 M2.5，方案见 `docs/LEGACY_FORMAT_PLAN.md`。
+- M2.5 Legacy 兼容层已完成：`.doc -> .docx`、`.xls -> .xlsx`、只读 CFB 文本提取和转换报告已接入。
 
 ---
 
@@ -210,12 +211,7 @@ git diff --check
 
 按优先级：
 
-1. 进入 M2.5 Legacy 兼容层（按 `docs/LEGACY_FORMAT_PLAN.md`），或在原生 OOXML 范围上推进 M3 脱敏引擎。
-2. 完成 M2.5 Legacy 兼容层：
-   - `.doc -> .docx`
-   - `.xls -> .xlsx`
-   - 只读 CFB 提取对比。
-3. 进入 M3 脱敏引擎：
+1. 进入 M3 脱敏引擎：
    - Regex
    - 中文词典
    - ONNX NER
