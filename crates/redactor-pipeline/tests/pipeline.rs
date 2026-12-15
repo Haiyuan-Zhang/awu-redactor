@@ -44,5 +44,11 @@ fn batch_pipeline_redacts_three_native_office_formats() {
         .iter()
         .all(|file| file.status == FileStatus::Pass));
     assert!(report.files.iter().all(|file| file.replacement_count > 0));
+    let first_mask = report.files[0].entities[0].masked.clone();
+    assert!(report
+        .files
+        .iter()
+        .flat_map(|file| &file.entities)
+        .all(|entity| entity.masked == first_mask));
     assert_eq!(report.status(), FileStatus::Pass);
 }

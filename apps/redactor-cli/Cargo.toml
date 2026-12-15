@@ -11,3 +11,4 @@ redactor-config = { path = "../../crates/redactor-config" }
 redactor-core = { path = "../../crates/redactor-core" }
 redactor-pipeline = { path = "../../crates/redactor-pipeline" }
 redactor-recognition = { path = "../../crates/redactor-recognition" }
+tempfile = "=3.27.0"

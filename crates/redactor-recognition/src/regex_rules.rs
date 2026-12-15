@@ -42,6 +42,12 @@ impl RegexRecognizer {
         let mut out = Vec::new();
         for (regex, entity_type, confidence) in &self.rules {
             for found in regex.find_iter(text) {
+                if *entity_type == EntityType::IdCard && !valid_cn_id(found.as_str()) {
+                    continue;
+                }
+                if *entity_type == EntityType::BankCard && !luhn_valid(found.as_str()) {
+                    continue;
+                }
                 out.push(EntityMatch::new(
                     found.start()..found.end(),
                     found.as_str(),
@@ -53,4 +59,48 @@ impl RegexRecognizer {
         }
         out
     }
+}
+
+fn valid_cn_id(value: &str) -> bool {
+    if value.len() != 18 {
+        return false;
+    }
+    let weights = [7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2];
+    let checks = ['1', '0', 'X', '9', '8', '7', '6', '5', '4', '3', '2'];
+    let mut sum = 0usize;
+    for (index, weight) in weights.iter().enumerate() {
+        let digit = value.as_bytes()[index]
+            .checked_sub(b'0')
+            .filter(|digit| *digit <= 9)
+            .map(|digit| digit as usize);
+        let Some(digit) = digit else {
+            return false;
+        };
+        sum += digit * weight;
+    }
+    value
+        .chars()
+        .nth(17)
+        .map(|check| check.to_ascii_uppercase() == checks[sum % 11])
+        .unwrap_or(false)
+}
+
+fn luhn_valid(value: &str) -> bool {
+    if !value.bytes().all(|byte| byte.is_ascii_digit()) {
+        return false;
+    }
+    let mut sum = 0usize;
+    let mut double = false;
+    for byte in value.bytes().rev() {
+        let mut digit = (byte - b'0') as usize;
+        if double {
+            digit *= 2;
+            if digit > 9 {
+                digit -= 9;
+            }
+        }
+        sum += digit;
+        double = !double;
+    }
+    sum.is_multiple_of(10)
 }

@@ -154,7 +154,7 @@
 cargo test --offline --workspace
 ```
 
-结果：**68 项全部通过**。
+结果：**69 项全部通过**。
 
 分布：
 
@@ -167,7 +167,7 @@ cargo test --offline --workspace
 | `pptx-engine` | 7 |
 | `legacy-engine` | 4 |
 | `redactor-core` | 1 |
-| `redactor-recognition` | 1 |
+| `redactor-recognition` | 2 |
 | `redactor-onnx` | 2 |
 | `redactor-config` | 1 |
 | `redactor-pipeline` | 1 |
@@ -216,7 +216,7 @@ git diff --check
 
 按优先级：
 
-1. M3 核心识别、掩码、配置、批量管线和 CLI `process/doctor` 已实现；补齐真实 ONNX NER 模型/运行时资产后，再闭合 NER 覆盖率与 `scan/preview` CLI。
+1. M3 核心识别、掩码、配置、批量管线和 CLI `process/scan/doctor` 已实现；补齐真实 ONNX NER 模型/运行时资产后，再闭合 NER 覆盖率与 `preview`/JSON 报告 CLI。
 
 ---
 

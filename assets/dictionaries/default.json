@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "text": "中国人民银行",
+      "entity_type": "organization"
+    },
+    {
+      "text": "中国建设银行股份有限公司",
+      "entity_type": "company"
+    }
+  ]
+}

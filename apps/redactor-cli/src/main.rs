@@ -33,6 +33,18 @@ enum Command {
         #[arg(long)]
         allow_incomplete: bool,
     },
+    /// Scan and redact into a temporary output directory without touching inputs.
+    Scan {
+        input: PathBuf,
+        #[arg(long)]
+        policy: Option<PathBuf>,
+        #[arg(long)]
+        dictionary: Option<PathBuf>,
+        #[arg(long)]
+        consistent_batch: bool,
+        #[arg(long)]
+        allow_incomplete: bool,
+    },
     /// Check local-only runtime prerequisites.
     Doctor,
 }
@@ -53,66 +65,120 @@ fn main() -> ExitCode {
             consistent_batch,
             allow_incomplete,
         } => {
-            let policies = policy
-                .map(|path| load_policy(&path))
-                .unwrap_or_else(|| Ok(PolicyConfig::default()))
-                .unwrap_or_else(|error| {
-                    eprintln!("policy error: {error}");
-                    PolicyConfig::default()
-                });
-            let dictionary = dictionary
-                .map(|path| load_dictionary(&path))
-                .unwrap_or_else(|| {
-                    Ok(DictionaryConfig {
-                        version: 1,
-                        entries: Vec::new(),
-                    })
-                })
-                .unwrap_or_else(|error| {
-                    eprintln!("dictionary error: {error}");
-                    DictionaryConfig {
-                        version: 1,
-                        entries: Vec::new(),
-                    }
-                });
-            let inputs = collect_inputs(&input);
-            if inputs.is_empty() {
-                eprintln!("no supported input files found");
-                return ExitCode::FAILURE;
-            }
-            if let Err(error) = std::fs::create_dir_all(&output) {
-                eprintln!("output error: {error}");
-                return ExitCode::FAILURE;
-            }
-            let engine = RedactionEngine::new(
-                RegexRecognizer::default_rules().unwrap(),
-                DictionaryRecognizer::new(dictionary.typed_entries()),
-                None,
-                policies.policies,
+            let policies = load_policies(policy);
+            let dictionary = load_dictionaries(dictionary);
+            run_process(
+                &input,
+                &output,
+                policies,
+                dictionary,
                 consistent_batch,
-            );
-            let report = process_batch(&inputs, &output, engine);
-            for file in &report.files {
-                println!(
-                    "{} -> {} [{:?}] replacements={}",
-                    file.input, file.output, file.status, file.replacement_count
-                );
-                for error in &file.errors {
-                    eprintln!("  error: {error}");
+                allow_incomplete,
+            )
+        }
+        Command::Scan {
+            input,
+            policy,
+            dictionary,
+            consistent_batch,
+            allow_incomplete,
+        } => {
+            let policies = load_policies(policy);
+            let dictionary = load_dictionaries(dictionary);
+            let temp = match tempfile::tempdir() {
+                Ok(temp) => temp,
+                Err(error) => {
+                    eprintln!("temporary output error: {error}");
+                    return ExitCode::FAILURE;
                 }
-                for issue in &file.incomplete {
-                    eprintln!("  incomplete: {issue}");
-                }
+            };
+            run_process(
+                &input,
+                temp.path(),
+                policies,
+                dictionary,
+                consistent_batch,
+                allow_incomplete,
+            )
+        }
+    }
+}
+
+fn load_policies(path: Option<PathBuf>) -> PolicyConfig {
+    path.map(|path| load_policy(&path))
+        .unwrap_or_else(|| {
+            load_policy(
+                &PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                    .join("../../assets/policies/default.json"),
+            )
+        })
+        .unwrap_or_else(|error| {
+            eprintln!("policy error: {error}");
+            PolicyConfig::default()
+        })
+}
+
+fn load_dictionaries(path: Option<PathBuf>) -> DictionaryConfig {
+    path.map(|path| load_dictionary(&path))
+        .unwrap_or_else(|| {
+            load_dictionary(
+                &PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                    .join("../../assets/dictionaries/default.json"),
+            )
+        })
+        .unwrap_or_else(|error| {
+            eprintln!("dictionary error: {error}");
+            DictionaryConfig {
+                version: 1,
+                entries: Vec::new(),
             }
-            match report.status() {
-                FileStatus::Pass | FileStatus::Warning => ExitCode::SUCCESS,
-                FileStatus::Incomplete | FileStatus::Error => {
-                    if allow_incomplete {
-                        ExitCode::SUCCESS
-                    } else {
-                        ExitCode::FAILURE
-                    }
-                }
+        })
+}
+
+fn run_process(
+    input: &Path,
+    output: &Path,
+    policies: PolicyConfig,
+    dictionary: DictionaryConfig,
+    consistent_batch: bool,
+    allow_incomplete: bool,
+) -> ExitCode {
+    let inputs = collect_inputs(input);
+    if inputs.is_empty() {
+        eprintln!("no supported input files found");
+        return ExitCode::FAILURE;
+    }
+    if let Err(error) = std::fs::create_dir_all(output) {
+        eprintln!("output error: {error}");
+        return ExitCode::FAILURE;
+    }
+    let engine = RedactionEngine::new(
+        RegexRecognizer::default_rules().unwrap(),
+        DictionaryRecognizer::new(dictionary.typed_entries()),
+        None,
+        policies.policies,
+        consistent_batch,
+    );
+    let report = process_batch(&inputs, output, engine);
+    for file in &report.files {
+        println!(
+            "{} -> {} [{:?}] replacements={}",
+            file.input, file.output, file.status, file.replacement_count
+        );
+        for error in &file.errors {
+            eprintln!("  error: {error}");
+        }
+        for issue in &file.incomplete {
+            eprintln!("  incomplete: {issue}");
+        }
+    }
+    match report.status() {
+        FileStatus::Pass | FileStatus::Warning => ExitCode::SUCCESS,
+        FileStatus::Incomplete | FileStatus::Error => {
+            if allow_incomplete {
+                ExitCode::SUCCESS
+            } else {
+                ExitCode::FAILURE
             }
         }
     }

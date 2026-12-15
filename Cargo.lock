@@ -728,6 +728,7 @@ dependencies = [
  "redactor-core",
  "redactor-pipeline",
  "redactor-recognition",
+ "tempfile",
 ]
 
 [[package]]

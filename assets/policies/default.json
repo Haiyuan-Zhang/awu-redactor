@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "policies": {
+    "person": {
+      "enabled": true,
+      "strategy": "initials",
+      "keep_prefix": 1,
+      "keep_suffix": 0,
+      "preserve_suffix": []
+    },
+    "id_card": {
+      "enabled": true,
+      "strategy": "preserve_ends",
+      "keep_prefix": 3,
+      "keep_suffix": 4,
+      "preserve_suffix": []
+    },
+    "phone": {
+      "enabled": true,
+      "strategy": "preserve_ends",
+      "keep_prefix": 3,
+      "keep_suffix": 4,
+      "preserve_suffix": []
+    },
+    "company": {
+      "enabled": true,
+      "strategy": "initials_and_suffix",
+      "keep_prefix": 1,
+      "keep_suffix": 0,
+      "preserve_suffix": ["有限公司", "股份有限公司", "集团"]
+    },
+    "organization": {
+      "enabled": true,
+      "strategy": "initials_and_suffix",
+      "keep_prefix": 1,
+      "keep_suffix": 0,
+      "preserve_suffix": ["银行", "公司", "中心", "大学"]
+    }
+  }
+}

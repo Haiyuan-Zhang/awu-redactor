@@ -9,7 +9,7 @@
 - `redactor-onnx`：ONNX Provider 接口、BIO/BIOES 解码器、无本地 runtime 时明确 `INCOMPLETE`。
 - `redactor-config`：本地 JSON policy/dictionary 配置。
 - `redactor-pipeline`：DOCX/XLSX/PPTX 提取 → 识别 → 掩码计划 → 原生引擎写回 → 二次扫描；`.doc/.xls` 通过 M2.5 升级入口。
-- `apps/redactor-cli`：`process` 批量入口和 `doctor` 本地环境检查入口。
+- `apps/redactor-cli`：`process`、临时输出 `scan` 和 `doctor` 本地环境检查入口。
 - 掩码策略测试、Regex/词典融合测试、BIO 解码测试、配置测试、三格式批量管线测试。
 
 ## 未完成 / 阻塞
@@ -17,7 +17,7 @@
 - `OnnxNerProvider` 尚未接入真实 ONNX Runtime：仓库没有经过许可证审计的中文 NER `model.onnx`、tokenizer 和 CPU runtime 资产。
 - 离线约束禁止运行时下载或调用云端模型；当前没有模型时，管线必须报告 `INCOMPLETE`，不能宣称 NER 覆盖完整。
 - 真实中文 NER 模型的精度、CPU 性能和商业分发许可证仍需在模型资产到位后评测。
-- `redactor-cli` 的 `scan` / `preview` / JSON 报告输出尚未展开，当前提供 `process` / `doctor`。
+- `redactor-cli` 的 `preview` / JSON 报告输出尚未展开，当前提供 `process` / `scan` / `doctor`。
 
 ## 验收门槛
 

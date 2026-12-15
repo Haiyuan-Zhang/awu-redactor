@@ -18,3 +18,16 @@ fn regex_and_dictionary_recognition_merge_by_priority_and_length() {
         .iter()
         .any(|entity| entity.entity_type == EntityType::Phone));
 }
+
+#[test]
+fn regex_validates_id_card_check_digits() {
+    let regex = RegexRecognizer::default_rules().unwrap();
+    assert!(regex
+        .recognize("11010519491231002X")
+        .iter()
+        .any(|entity| entity.entity_type == EntityType::IdCard));
+    assert!(regex
+        .recognize("110105194912310021")
+        .iter()
+        .all(|entity| entity.entity_type != EntityType::IdCard));
+}
