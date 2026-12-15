@@ -35,8 +35,11 @@
 | MCP / Agent / Skill | 双上游均有 | **不实现（禁止）** | 与完全离线冲突（`AGENTS.md` 硬性约束） | 0 |
 | PDF / 旧格式 / 画布 | Foldly `pdf-handler`/`office_oxide`/`canvas-core` | **不实现** | V1 范围外 | 0 |
 | 中文 NER（ONNX） | — | **自研集成（M2）** | 模型授权+离线打包 | 8–12 人日 |
+| Legacy 转换层（.doc→.docx、.xls→.xlsx） | Foldly `officecli::commands::convert`（`ref/Foldly/crates/officecli/src/commands/convert.rs:41-46`）+ `office_oxide` | **参考后适配（M2.5）** | 需求变更 2026-12-15；转换式兼容，输出现代格式 | 10–15 人日 |
+| CFB 只读文本提取器（.doc/.xls 验证用） | 无上游实现 | **自研（M2.5）** | 转换保真对比兜底（`LEGACY_FORMAT_PLAN.md` §3.2） | 5–8 人日 |
+| Legacy 二进制写回（.doc/.xls 原格式输出） | 无 | **V1 不实现** | 二进制 writer +25–40 人日、格式损坏风险高；待用户决策 | 0（V1） |
 
-**合计（M1–M3）：约 55–90 人日。**
+**合计（M1–M3）：约 70–113 人日**（含 M2.5 Legacy 兼容层 15–23 人日；若用户要求 .doc/.xls 原格式写回，再 +25–40 人日）。
 
 ---
 
@@ -48,7 +51,8 @@
 | 2 | 是否依赖 Foldly | **否**；参考后重写 | 第 1 节；Foldly 含服务端/MCP（`Cargo.toml:3-16`） |
 | 3 | TextOffsetMap / OfficeDocument 接口 | **定稿** | `OOXML_MODULE_DESIGN.md` §2、§7（字节偏移、分区 span、stable_id） |
 | 4 | XPath 是否必要 | **不采用**，自研 NodePath | `RUST_DEPENDENCY_PLAN.md` §3 |
-| 5 | V1 支持范围 | **已界定** | `OFFICE_ENGINE_TEST_PLAN.md` §1（修订/文本框/SmartArt 等 → `INCOMPLETE`） |
+| 5 | V1 支持范围 | **已界定** | `OFFICE_ENGINE_TEST_PLAN.md` §1 与 `DOCX_SUPPORT_SCOPE.md`（revisions/numbering/glossary 支持；文本框/SmartArt/域代码等 → `INCOMPLETE`） |
+| 6 | Legacy 输入的输出格式 | **待用户决策**（推荐：升级为 .docx/.xlsx） | `LEGACY_FORMAT_PLAN.md` §5；不阻塞 M1，阻塞 M2.5 |
 
 ---
 
@@ -70,6 +74,8 @@
 | SharedStrings 多引用 | 误改其他单元格 | V1 按单元格拆分替换 + 测试 | 待实现（§8.3） |
 | 隐藏内容未处理 | 脱敏不完整 | 部件清单 + `INCOMPLETE` 标记 + 二次扫描 | 已设计（TEST_PLAN §3） |
 | 离线构建失败 | 不能部署隔离环境 | cargo vendor + lock + 断网 CI | 已设计（RUST_DEPENDENCY_PLAN §5） |
+| Legacy 转换丢内容（页眉/文本框/对象） | 用户内容缺失 | 只读 CFB 提取对比 + `WARNING/INCOMPLETE`（`LEGACY_FORMAT_PLAN.md` §3.2） | 已设计 |
+| office_oxide 许可证/离线可用性未核实 | 阻塞 M2.5 | 联网 vendor 后核实；不可用则自研最小转换器 | 待办 |
 | 许可证污染 | 发行风险 | 来源登记 + cargo-deny 白名单 | 已设计（LICENSE_AUDIT） |
 
 ---
@@ -79,7 +85,7 @@
 开工前必须满足：
 1. 本文档 + `OOXML_MODULE_DESIGN.md` + `TEST_PLAN` 经用户评审确认；
 2. git 首次提交完成（M0 文档入库）；
-3. `tests/office/` 语料目录就绪（可先 10 份起步，M3 补齐 100 份）。
+3. `tests/office/` 语料目录就绪（100 份正常语料 + 20 份边界/损坏/恶意语料）。
 
 M1 交付：纯 Rust `ooxml-core` 库（ZIP 读写、XML 解析、Relationship、ContentTypes、部件注册、完整性验证），验收见 `docs/M0_PLAN.md` §11。
 

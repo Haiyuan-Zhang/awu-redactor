@@ -1,0 +1,9 @@
+[package]
+name = "text-mapping-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Offline Redactor text offset mapping: logical text <-> document node spans, cross-run replacement planning"
+
+[dependencies]
+thiserror = "=2.0.21"

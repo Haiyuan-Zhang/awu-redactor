@@ -1,0 +1,9 @@
+[package]
+name = "office-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Shared Offline Redactor Office document engine interfaces and reports"
+
+[dependencies]
+text-mapping-engine = { path = "../text-mapping-engine" }

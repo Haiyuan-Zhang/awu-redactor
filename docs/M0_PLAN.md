@@ -2,6 +2,8 @@
 
 > 阶段定位：**纯研究阶段，不开始正式移植。**
 
+> **需求变更（2026-12-15）**：Office 兼容早期格式 `doc/docx`、`xls/xlsx`。legacy 走转换式兼容，方案见 `docs/LEGACY_FORMAT_PLAN.md`；M1（OOXML Core）不受影响，新增 M2.5 Legacy 兼容层。
+
 > **进度（2026-12-15）**
 > - [x] T1 上游快照与基线 → `research/UPSTREAM_SNAPSHOT.md`
 > - [x] T2 官方 OfficeCLI 架构分析 → `docs/OFFICECLI_FEATURE_MATRIX.md`（初稿）

@@ -1,0 +1,15 @@
+[workspace]
+members = [
+    "crates/ooxml-core",
+    "crates/text-mapping-engine",
+    "crates/office-engine",
+    "crates/docx-engine",
+    "crates/xlsx-engine",
+    "crates/pptx-engine",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"

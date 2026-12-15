@@ -1,0 +1,17 @@
+[package]
+name = "xlsx-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Offline Redactor native XLSX cell and SharedStrings text engine"
+
+[dependencies]
+office-engine = { path = "../office-engine" }
+ooxml-core = { path = "../ooxml-core" }
+text-mapping-engine = { path = "../text-mapping-engine" }
+quick-xml = "=0.38.4"
+thiserror = "=2.0.21"
+
+[dev-dependencies]
+zip = "=2.2.0"
+tempfile = "=3.27.0"

@@ -7,3 +7,10 @@
 
 # macOS
 .DS_Store
+
+# Python helper caches
+__pycache__/
+*.pyc
+
+# codebase-index 本地缓存
+/.claude/

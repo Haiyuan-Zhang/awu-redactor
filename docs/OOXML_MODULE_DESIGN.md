@@ -76,13 +76,13 @@ pub struct TextSegment {
 | 格式 | 文本承载节点 | 路径规则 | span 粒度 | 稳定 ID | 上游参考 |
 |---|---|---|---|---|---|
 | DOCX | `w:r`（run）内 `w:t` | `/body/p[i]/r[j]`；表格 `/body/tbl[i]/tr[j]/tc[k]...` | **run 级** | `w14:paraId`（`ref/Foldly/crates/docx-handler/src/text_offset.rs:25-28`） | `collect_text_spans`（`:132-144`） |
-| XLSX | 单元格（含 sharedStrings 引用） | `/SheetName!A1`，公式 `:formula` 子 span | **cell 级**（文本单元格） | 单元格地址即稳定 ID | `ref/Foldly/crates/xlsx-handler/src/text_offset.rs:22-45` |
+| XLSX | 单元格（含 sharedStrings 引用） | `/SheetName!A1`，公式文本常量 `:formula-literal[i]` 子 span | **cell 级**（文本单元格）/公式常量只读 span | 单元格地址即稳定 ID | `ref/Foldly/crates/xlsx-handler/src/text_offset.rs:22-45` |
 | PPTX | `a:r`（run）内 `a:t` | `/slide[i]/shape[j]/paragraph[k]/run[l]` | **run 级**（修正上游只到段落） | 无原生 ID，用路径 + shape `id`（`ref/Foldly/crates/pptx-handler/src/dom_types.rs:19-24`） | `ref/Foldly/crates/pptx-handler/src/text_offset.rs:26-43` |
 
 补充规则：
 - 段落/换行以独立 span 表示（`element_type = "paragraph-break"`），不混入文本 span。
-- **不支持的载体必须计入 `INCOMPLETE`**：页眉页脚、批注、文本框、SmartArt、图表标题、文档属性、修订记录（V1 范围由 `docs/OFFICE_ENGINE_TEST_PLAN.md` 界定）。
-- XLSX 的 display_value 与公式文本分离（上游 `xlsx-handler/src/text_offset.rs:38-45`），脱敏只改显示文本，**公式串不得被替换**。
+- **不支持的载体必须计入 `INCOMPLETE`**：文本框、SmartArt、图表标题、域代码、扩展批注等（V1 范围由 `docs/OFFICE_ENGINE_TEST_PLAN.md` 与 `docs/DOCX_SUPPORT_SCOPE.md` 界定）；tracked revisions 文本与作者属性已纳入 V1。
+- XLSX 的 display_value 与公式文本分离（上游 `xlsx-handler/src/text_offset.rs:38-45`），公式文本常量只读纳入识别，**公式串不得被替换**；命中公式常量的替换请求必须报告 `INCOMPLETE`。
 
 ---
 
@@ -161,7 +161,7 @@ pub struct TextReplacement {
 3. **XLSX SharedStrings**：同一字符串被多单元格引用时，替换必须**复制出新字符串项**还是影响所有引用？（V1 建议：按单元格独立替换 → 拆分 sharedStrings 项；必须写测试）。
 4. **跨 Run 替换的 rPr 继承**：首 run 样式继承 vs 各 run 保留原样式，选型需在 `docs/OFFICE_ENGINE_TEST_PLAN.md` 固定。
 5. **元数据脱敏**：`docProps/core.xml`（作者、最后修改者）与 EXIF 类属性的处理位置。
-6. **覆盖范围**：页眉/页脚、批注、文本框、SmartArt、图表标题是否进 V1；不进则必须可检测并标 `INCOMPLETE`。
+6. **覆盖范围**：页眉/页脚、批注、numbering/glossary、tracked revisions 文本与作者属性进 V1；文本框、SmartArt、图表标题等不进 V1 时必须可检测并标 `INCOMPLETE`。
 
 ---
 

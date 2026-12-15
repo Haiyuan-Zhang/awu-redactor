@@ -12,15 +12,25 @@
    - 技术路线为 **C：纯 Rust 原生移植**（不依赖外部 OfficeCLI 进程、不依赖 .NET 运行时）。
    - **M0 = OfficeCLI 源码移植审计**，是纯研究阶段，不开始正式移植。
    - 旧的 M0 定义（项目初始化 + 技术验证）已作废。
-2. `docs/M0_PLAN.md` —— 当前阶段的执行计划与验收标准。
+2. `docs/M2_PLAN.md` —— 当前阶段的执行计划与验收标准。
+3. `docs/OOXML_MODULE_DESIGN.md` —— 在 `design.md` 基本设计思想下细化的文本映射、跨 Run 替换与写回约束。
+4. `docs/M0_PLAN.md` / `docs/M1_PLAN.md` —— 已完成阶段的审计与实现记录，仅作历史依据。
 
-## 当前阶段：M0（源码移植审计）
+## 设计同步规则
 
-- **只做研究，不写正式引擎代码。**
-- 允许的工程动作仅限：建 `docs/`、`research/` 目录，写研究文档，记录上游 commit SHA。
-- 交付 6 份文档（见 `docs/M0_PLAN.md`）+ `research/UPSTREAM_SNAPSHOT.md`。
-- 一次性验证代码（spike）必须放 `spikes/`，不进 `crates/`，且**需用户批准后**才能写。
-- 每条研究结论必须标注证据：`ref/<仓库名>/<文件路径>:<行号>`。
+- **每一步开发前必须重新对照 `design.md` 文末最终结论及其基本设计思想**：逻辑文本与 XML 结构解耦、文本偏移映射到源节点、跨 Run 替换、格式保留、只替换修改部件、原文件永不修改。
+- 当前实现若与 `design.md` 冲突，必须先修正设计偏差并更新 `docs/M2_PLAN.md`，再继续编码。
+- `design.md` 前文与文末结论冲突时，以文末结论为准；细化接口可由 `docs/OOXML_MODULE_DESIGN.md` 补充，但不得改变上述基本思想。
+- 每个步骤完成后同步更新阶段计划、完成项、已知限制与下一步。
+
+## 当前阶段：M2（三个 Office Engine）
+
+- M0 源码移植审计已完成，记录见 `docs/M0_PLAN.md`、`research/UPSTREAM_SNAPSHOT.md`。
+- M1 OOXML Core 已完成，记录见 `docs/M1_PLAN.md`。
+- 当前实现 `docx-engine` / `xlsx-engine` / `pptx-engine`，并接入 `text-mapping-engine` 与 `ooxml-core`。
+- **当前进度**：M2 原生 OOXML 三格式引擎、DOCX revisions/numbering/glossary、XLSX/PPTX 剩余载体范围确认均已完成；`tests/office/` 已接入 100 份合成正常语料和 20 份边界/损坏/恶意语料回归。下一步为 M2.5 Legacy 兼容层或 M3 脱敏引擎。
+- M2.5 Legacy 兼容层按 `docs/LEGACY_FORMAT_PLAN.md` 后续实施，不阻塞原生 OOXML 三格式引擎。
+- 每条研究结论仍须标注证据：`ref/<仓库名>/<文件路径>:<行号>`。
 
 ## 硬性约束（不可违反）
 
@@ -34,18 +44,22 @@
 
 ## 目录结构
 
-M0 阶段（当前）：
+当前结构（M2 实施中）：
 
 ```
 .
 ├── AGENTS.md
-├── design.md                 # 设计对话记录（规格来源，以文末结论为准）
-├── docs/                     # M0 交付文档
-├── research/                 # 上游快照与研究笔记
+├── design.md                 # 设计规格来源（以文末最终结论为准）
+├── Cargo.toml / Cargo.lock
+├── crates/
+│   ├── ooxml-core/           # M1：ZIP/XML/Relationships/Content Types/验证/字节保持写回
+│   └── text-mapping-engine/  # M2：TextOffsetMap、NodePath、跨 span 替换规划
+├── docs/                     # 阶段计划与正式设计文档
+├── research/                 # M0 上游快照与研究记录
 └── ref/                      # 上游源码参考副本（用户手动 clone，只读，不提交）
 ```
 
-M1 之后的目标结构见 `design.md` 第 4 节「修改后的仓库结构」（apps/ + crates/ + assets/ + tests/ + docs/ + packaging/）。
+后续目标结构见 `design.md` 第 4 节「修改后的仓库结构」（apps/ + crates/ + assets/ + tests/ + docs/ + packaging/）。
 
 ## ref/ 目录约定
 
@@ -62,15 +76,22 @@ M1 之后的目标结构见 `design.md` 第 4 节「修改后的仓库结构」�
 - 模块边界清晰；禁止巨型源文件；禁止硬编码机器相关路径。
 - 每个掩码策略必须有单元测试。
 - 三种 Office 格式都必须有集成测试。
+- `TextOffsetMap` 必须保持逻辑文本与 XML 解耦；替换位置基于原始逻辑文本，执行时避免偏移漂移。
+- 未修改 ZIP/XML 部件必须字节保持；只序列化实际修改的部件。
 - 必须测试：损坏与不支持的 Office 文档、跨 Run 文本替换、原文件完整性、网络隔离。
 
 ## 里程碑顺序
 
-M0 源码移植审计 → M1 OOXML Core → M2 三个 Office Engine → M3 脱敏引擎 → M4 安全与 GUI → M5 发行。
+M0 源码移植审计（已完成）→ M1 OOXML Core（已完成）→ M2 三个 Office Engine（当前）→ M3 脱敏引擎 → M4 安全与 GUI → M5 发行。
 
 - **不跳阶段。**
 - 每个里程碑结束时：跑全部相关测试 → 更新文档 → 报告完成项 → 报告已知限制 → 明确下一里程碑。
 - **不得把未完成的功能静默标记为已完成。**
+
+## 交接
+
+- 本次 M2 任务交接文档：`docs/HANDOVER.md`。
+- 接手者必须先阅读 `docs/HANDOVER.md`、`AGENTS.md`、`design.md`、`docs/M2_PLAN.md`。
 
 ## 正式交付文档（不是普通说明）
 
