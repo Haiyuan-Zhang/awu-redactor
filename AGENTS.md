@@ -28,7 +28,7 @@
 - M0 源码移植审计已完成，记录见 `docs/M0_PLAN.md`、`research/UPSTREAM_SNAPSHOT.md`。
 - M1 OOXML Core 已完成，记录见 `docs/M1_PLAN.md`。
 - 当前实现 `docx-engine` / `xlsx-engine` / `pptx-engine`，并接入 `text-mapping-engine` 与 `ooxml-core`。
-- **当前进度**：M2 原生 OOXML 三格式引擎、DOCX revisions/numbering/glossary、XLSX/PPTX 剩余载体范围确认均已完成；M2.5 Legacy 兼容层已完成 `.doc -> .docx`、`.xls -> .xlsx`、CFB 文本提取和转换报告；`tests/office/` 已接入 100 份合成正常语料和 20 份边界/损坏/恶意语料回归。下一步进入 M3 脱敏引擎。
+- **当前进度**：M2 原生 OOXML 三格式引擎、DOCX revisions/numbering/glossary、XLSX/PPTX 剩余载体范围确认均已完成；M2.5 Legacy 兼容层已完成 `.doc -> .docx`、`.xls -> .xlsx`、CFB 文本提取和转换报告；M3 已实现 Regex/词典/掩码/一致性/批量管线和 CLI `process/doctor`，真实 ONNX NER 模型与运行时资产仍待离线入包；`tests/office/` 已接入 100 份合成正常语料和 20 份边界/损坏/恶意语料回归。
 - M2.5 Legacy 兼容层按 `docs/LEGACY_FORMAT_PLAN.md` 后续实施，不阻塞原生 OOXML 三格式引擎。
 - 每条研究结论仍须标注证据：`ref/<仓库名>/<文件路径>:<行号>`。
 

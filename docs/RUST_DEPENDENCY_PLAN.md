@@ -27,7 +27,7 @@
 
 | 依赖 | 里程碑 | 说明 |
 |---|---|---|
-| ONNX Runtime（`ort` 或 `onnxruntime`） | M2 | 中文 NER CPU 推理；**必须 vendor 模型 + 运行库随包**，禁止运行时下载 |
+| ONNX Runtime（`ort` 或 `onnxruntime`） | **M3 阻塞资产** | 中文 NER CPU 推理；**必须 vendor 模型 + 运行库随包**，禁止运行时下载。当前仅实现 Provider/BIO 接口 |
 | `eframe`/`egui` | M4 | 桌面 GUI |
 | `tokio` / `axum` / HTTP 类 | **永不引入** | 与完全离线约束冲突（Foldly 的 Watch/服务端依赖，明确排除） |
 | `lopdf` / `hayro` / `office_oxide` | **不引入** | PDF/旧格式转换不在 V1 范围（`office_oxide` 仅用于上游 `officecli` 旧格式转换：`ref/Foldly/crates/officecli/src/commands/convert.rs`） |

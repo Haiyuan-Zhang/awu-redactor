@@ -1,0 +1,11 @@
+[package]
+name = "redactor-onnx"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Offline Redactor ONNX NER provider interface and BIO decoding"
+
+[dependencies]
+redactor-core = { path = "../redactor-core" }
+redactor-recognition = { path = "../redactor-recognition" }
+thiserror = "=2.0.21"

@@ -1,0 +1,9 @@
+[package]
+name = "redactor-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Offline Redactor entity model, masking policies and consistency mapping"
+
+[dependencies]
+serde = { version = "=1.0.230", features = ["derive"] }

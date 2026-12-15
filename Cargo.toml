@@ -7,6 +7,12 @@ members = [
     "crates/xlsx-engine",
     "crates/pptx-engine",
     "crates/legacy-engine",
+    "crates/redactor-core",
+    "crates/redactor-recognition",
+    "crates/redactor-onnx",
+    "crates/redactor-config",
+    "crates/redactor-pipeline",
+    "apps/redactor-cli",
 ]
 resolver = "2"
 

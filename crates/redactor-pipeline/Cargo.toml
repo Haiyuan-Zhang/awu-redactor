@@ -1,0 +1,20 @@
+[package]
+name = "redactor-pipeline"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Offline Redactor batch scan, mask planning, Office write-back and second-pass validation"
+
+[dependencies]
+docx-engine = { path = "../docx-engine" }
+legacy-engine = { path = "../legacy-engine" }
+office-engine = { path = "../office-engine" }
+redactor-core = { path = "../redactor-core" }
+redactor-recognition = { path = "../redactor-recognition" }
+tempfile = "=3.27.0"
+text-mapping-engine = { path = "../text-mapping-engine" }
+xlsx-engine = { path = "../xlsx-engine" }
+pptx-engine = { path = "../pptx-engine" }
+
+[dev-dependencies]
+zip = "=2.2.0"
