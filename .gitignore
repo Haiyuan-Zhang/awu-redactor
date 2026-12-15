@@ -1,0 +1,9 @@
+# 上游源码参考副本（用户手动 clone，只读，不纳入版本控制）
+/ref/*
+!/ref/README.md
+
+# Rust 构建产物
+/target/
+
+# macOS
+.DS_Store
