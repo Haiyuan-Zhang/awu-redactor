@@ -73,9 +73,15 @@ fn split_label(label: &str) -> (&str, EntityType) {
 fn entity_type_from_label(label: &str) -> EntityType {
     match label.to_ascii_uppercase().as_str() {
         "PER" | "PERSON" => EntityType::Person,
-        "LOC" | "ADDRESS" => EntityType::Address,
-        "ORG" | "ORGANIZATION" => EntityType::Organization,
+        "LOC" | "LOCATION" | "LOCATION_EXACT" | "ADDRESS" => EntityType::Address,
+        "ORG" | "ORGANIZATION" | "ORG_PRIVATE" => EntityType::Organization,
         "COMPANY" => EntityType::Company,
+        "CONTACT_PHONE" => EntityType::Phone,
+        "CONTACT_EMAIL" => EntityType::Email,
+        "CONTACT_HANDLE" => EntityType::Telephone,
+        "ID_GOV" => EntityType::IdCard,
+        "ID_FINANCIAL" => EntityType::BankCard,
+        "DATE_BIRTH" => EntityType::Date,
         _ => EntityType::Unknown,
     }
 }

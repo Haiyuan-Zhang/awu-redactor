@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use crate::entity::EntityType;
 
@@ -11,6 +11,7 @@ pub struct EntityKey {
 #[derive(Debug, Default, Clone)]
 pub struct ConsistencyMap {
     mappings: HashMap<EntityKey, String>,
+    masked_values: HashSet<String>,
 }
 
 impl ConsistencyMap {
@@ -19,6 +20,7 @@ impl ConsistencyMap {
     }
 
     pub fn insert(&mut self, key: EntityKey, masked: String) {
+        self.masked_values.insert(masked.clone());
         self.mappings.insert(key, masked);
     }
 
@@ -32,6 +34,10 @@ impl ConsistencyMap {
 
     pub fn is_empty(&self) -> bool {
         self.mappings.is_empty()
+    }
+
+    pub fn is_masked_value(&self, value: &str) -> bool {
+        self.masked_values.contains(value)
     }
 }
 

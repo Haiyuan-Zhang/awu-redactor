@@ -8,4 +8,9 @@ description = "Offline Redactor ONNX NER provider interface and BIO decoding"
 [dependencies]
 redactor-core = { path = "../redactor-core" }
 redactor-recognition = { path = "../redactor-recognition" }
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["load-dynamic"] }
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+sha2 = "=0.10.8"
+tokenizers = { version = "=0.19.1", default-features = false, features = ["onig"] }
 thiserror = "=2.0.21"

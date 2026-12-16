@@ -216,7 +216,7 @@ git diff --check
 
 按优先级：
 
-1. M3 核心识别、掩码、配置、批量管线和 CLI `process/scan/doctor` 已实现；补齐真实 ONNX NER 模型/运行时资产后，再闭合 NER 覆盖率与 `preview`/JSON 报告 CLI。
+1. M3 核心识别、掩码、配置、批量管线、CLI `process/scan/doctor` 和 Espejo 本地 ONNX 推理已实现；补齐模型商业发行许可后，再闭合 NER 覆盖率与 `preview`/JSON 报告 CLI。
 
 ---
 

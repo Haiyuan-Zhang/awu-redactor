@@ -3,6 +3,7 @@ use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
 use redactor_config::{load_dictionary, load_policy, DictionaryConfig, PolicyConfig};
+use redactor_onnx::EspejoNerProvider;
 use redactor_pipeline::{process_batch, FileStatus, RedactionEngine};
 use redactor_recognition::{DictionaryRecognizer, RegexRecognizer};
 
@@ -13,6 +14,8 @@ use redactor_recognition::{DictionaryRecognizer, RegexRecognizer};
     about = "Offline Office document redaction"
 )]
 struct Cli {
+    #[arg(long, global = true)]
+    model_dir: Option<PathBuf>,
     #[command(subcommand)]
     command: Command,
 }
@@ -50,10 +53,20 @@ enum Command {
 }
 
 fn main() -> ExitCode {
-    match Cli::parse().command {
+    let cli = Cli::parse();
+    match cli.command {
         Command::Doctor => {
             println!("offline=true");
-            println!("onnx_ner=unavailable_until_local_model_and_runtime_are_bundled");
+            match &cli.model_dir {
+                Some(model_dir) => match EspejoNerProvider::from_bundle(model_dir) {
+                    Ok(_) => println!("onnx_ner=available"),
+                    Err(error) => {
+                        eprintln!("onnx_ner=unavailable: {error}");
+                        return ExitCode::FAILURE;
+                    }
+                },
+                None => println!("onnx_ner=unavailable_until_local_model_is_selected"),
+            }
             println!("legacy_engine=minimal-cfb-text-v1");
             ExitCode::SUCCESS
         }
@@ -74,6 +87,7 @@ fn main() -> ExitCode {
                 dictionary,
                 consistent_batch,
                 allow_incomplete,
+                cli.model_dir.as_deref(),
             )
         }
         Command::Scan {
@@ -99,6 +113,7 @@ fn main() -> ExitCode {
                 dictionary,
                 consistent_batch,
                 allow_incomplete,
+                cli.model_dir.as_deref(),
             )
         }
     }
@@ -142,6 +157,7 @@ fn run_process(
     dictionary: DictionaryConfig,
     consistent_batch: bool,
     allow_incomplete: bool,
+    model_dir: Option<&Path>,
 ) -> ExitCode {
     let inputs = collect_inputs(input);
     if inputs.is_empty() {
@@ -152,10 +168,23 @@ fn run_process(
         eprintln!("output error: {error}");
         return ExitCode::FAILURE;
     }
+    let provider = match model_dir {
+        Some(model_dir) => match EspejoNerProvider::from_bundle(model_dir) {
+            Ok(provider) => Some(provider),
+            Err(error) => {
+                eprintln!("NER model error: {error}");
+                return ExitCode::FAILURE;
+            }
+        },
+        None => None,
+    };
+    let ner_provider = provider
+        .as_ref()
+        .map(|provider| provider as &dyn redactor_recognition::NerProvider);
     let engine = RedactionEngine::new(
         RegexRecognizer::default_rules().unwrap(),
         DictionaryRecognizer::new(dictionary.typed_entries()),
-        None,
+        ner_provider,
         policies.policies,
         consistent_batch,
     );

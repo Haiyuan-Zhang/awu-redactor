@@ -73,6 +73,9 @@ impl<'a> RedactionEngine<'a> {
         let mut masked_entities = Vec::new();
         let mut replacements = Vec::new();
         for entity in entities {
+            if consistency.is_masked_value(&entity.text) {
+                continue;
+            }
             let policy = self
                 .policies
                 .get(entity.entity_type.as_str())

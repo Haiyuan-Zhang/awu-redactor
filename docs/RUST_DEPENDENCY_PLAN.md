@@ -19,6 +19,8 @@
 | `tempfile` | **必选** | 原子写回（tempfile + persist） | 上游 `oxml/Cargo.toml:14`；`archive.rs:284-287` |
 | `clap` | **M3 引入** | CLI 参数 | M3 交付 CLI；上游 `Cargo.toml` workspace 亦用 clap |
 | `cfb` | **M2.5 已引入** | CFB/OLE2 只读解包 | 纯 Rust、MIT、离线缓存可用 |
+| `ort` | **M3 已引入** | 本地 ONNX Runtime 动态加载与 CPU 推理 | `load-dynamic`，运行时库本地随模型目录提供 |
+| `tokenizers` | **M3 已引入** | Espejo tokenizer.json 解码、offset、词表重映射 | 纯 Rust tokenization，离线加载本地 JSON |
 | `rayon` | **可选** | 批量文件并行处理 | 暂缓；M3 批量实测性能后再定 |
 | `encoding_rs` | **V1 后** | 非 UTF-8 XML/旧格式编码 | OOXML 主体为 UTF-8；暂不需要 |
 | **`sxd-xpath`** | **不采用** | — | 见第 3 节决策记录 |
@@ -27,7 +29,7 @@
 
 | 依赖 | 里程碑 | 说明 |
 |---|---|---|
-| ONNX Runtime（`ort` 或 `onnxruntime`） | **M3 阻塞资产** | 中文 NER CPU 推理；**必须 vendor 模型 + 运行库随包**，禁止运行时下载。当前仅实现 Provider/BIO 接口 |
+| ONNX Runtime 动态库 | **M3 本地资产** | 中文 NER CPU 推理；必须本地随包或显式本地加载，禁止运行时下载。当前使用 `ort` 的 `load-dynamic` 接口 |
 | `eframe`/`egui` | M4 | 桌面 GUI |
 | `tokio` / `axum` / HTTP 类 | **永不引入** | 与完全离线约束冲突（Foldly 的 Watch/服务端依赖，明确排除） |
 | `lopdf` / `hayro` / `office_oxide` | **不引入** | PDF/旧格式转换不在 V1 范围（`office_oxide` 仅用于上游 `officecli` 旧格式转换：`ref/Foldly/crates/officecli/src/commands/convert.rs`） |
@@ -84,5 +86,5 @@ apps/redactor-cli ──► redactor-pipeline ──► redactor-recognition
 
 - [ ] T8：测试计划与本表对齐（`sha2` 校验、离线测试、损坏文件测试）。
 - [ ] M1 起：`cargo init` workspace + `cargo vendor` + `Cargo.lock` 提交。
-- [ ] M2：ONNX Runtime 选型（`ort` vs `onnxruntime`）与模型授权清单（`MODEL_LICENSES.md`）。
+- [x] M3：ONNX Runtime 选型（`ort` + 本地动态库）与 Espejo 模型加载 smoke 已完成；模型商业发行许可仍待闭合。
 - [ ] 用 `cargo-license` 生成第三方许可证清单，回填 `docs/LICENSE_AUDIT.md` 第 6 节（当前为待核实状态）。

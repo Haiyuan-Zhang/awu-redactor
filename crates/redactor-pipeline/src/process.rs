@@ -246,7 +246,13 @@ fn finish_report(
     }
     match second_pass() {
         Ok(scan) => {
-            if !scan.entities.is_empty() {
+            let remaining = scan.entities.iter().any(|entity| {
+                !scan
+                    .masked_entities
+                    .iter()
+                    .any(|masked| entity.text.contains(&masked.masked))
+            });
+            if remaining {
                 incomplete.push("second-pass scan found remaining entities".to_string());
             }
             incomplete.extend(scan.incomplete);
