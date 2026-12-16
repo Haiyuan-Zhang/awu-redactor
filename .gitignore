@@ -12,5 +12,8 @@
 __pycache__/
 *.pyc
 
+# 未通过许可证审计的模型下载暂存区，不纳入版本控制
+/research/models/
+
 # codebase-index 本地缓存
 /.claude/

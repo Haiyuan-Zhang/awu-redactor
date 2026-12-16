@@ -18,6 +18,7 @@
 - 离线约束禁止运行时下载或调用云端模型；当前没有模型时，管线必须报告 `INCOMPLETE`，不能宣称 NER 覆盖完整。
 - 真实中文 NER 模型的精度、CPU 性能和商业分发许可证仍需在模型资产到位后评测。
 - `redactor-cli` 的 `preview` / JSON 报告输出尚未展开，当前提供 `process` / `scan` / `doctor`。
+- 已发现候选模型 `zhangyvjing/espejo-redact-v3-12l-int8`，但其模型卡明确写明许可证未定稿、仅提供评估使用；在授权闭合前不纳入运行时。
 
 ## 验收门槛
 
