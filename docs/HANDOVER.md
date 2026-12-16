@@ -245,3 +245,12 @@ git diff --check
 - `.gitignore` 更新
 
 本次未创建 git commit。接手者应先阅读本文件、`AGENTS.md`、`design.md`、`docs/M2_PLAN.md`，再决定提交与下一里程碑。
+
+---
+
+## 10. 后续增量（阿悟脱敏 GUI / 发行）
+
+- 产品中文名统一为「阿悟脱敏」，许可证切换为 MIT（LICENSE / NOTICE）。
+- 新增 `crates/redactor-runtime` 共享执行层与 `apps/redactor-gui`（egui 0.35），CLI 二进制改名为 `awu-redactor` 并支持 `--config` 单一配置文件。
+- 新增 macOS dmg / Windows NSIS + zip 打包脚本与 `.github/workflows/release.yml`，支持四平台构建、GitHub Release 与夸克网盘上传。
+- 详见 `docs/RELEASE_PLAN.md`；官网产品页在独立仓库本地新增，尚未部署。

@@ -3,8 +3,9 @@
 # Usage: scripts/package-macos.sh <version> <arm64|x64>
 set -euo pipefail
 
-VERSION="${1:?usage: package-macos.sh <version> <arm64|x64>}"
-ARCH="${2:?usage: package-macos.sh <version> <arm64|x64>}"
+VERSION="${1:?usage: package-macos.sh <version> <arm64|x64> [target-triple]}"
+ARCH="${2:?usage: package-macos.sh <version> <arm64|x64> [target-triple]}"
+TARGET="${3:-}"
 VERSION="${VERSION#v}"
 case "$ARCH" in
   arm64|x64) ;;
@@ -12,7 +13,11 @@ case "$ARCH" in
 esac
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BIN_DIR="${CARGO_TARGET_DIR:-$ROOT/target}/release"
+if [ -n "$TARGET" ]; then
+  BIN_DIR="${CARGO_TARGET_DIR:-$ROOT/target}/$TARGET/release"
+else
+  BIN_DIR="${CARGO_TARGET_DIR:-$ROOT/target}/release"
+fi
 GUI_BIN="$BIN_DIR/awu-redactor-gui"
 CLI_BIN="$BIN_DIR/awu-redactor"
 for bin in "$GUI_BIN" "$CLI_BIN"; do

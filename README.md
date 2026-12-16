@@ -117,11 +117,22 @@ bash scripts/package-macos.sh 0.1.0 arm64
 3. 生成 macOS `.dmg`、Windows NSIS 安装包与便携 zip，发布到 GitHub Release；
 4. 若配置了仓库 Secret `KUAKE_COOKIE`，通过 `kuake` CLI 上传最新安装包到夸克网盘 `/阿悟脱敏` 并生成/复用永久目录分享链接；把生成的链接写入仓库 Variable `QUARK_SHARE_URL` 后，后续发布复用同一链接。
 
-配置夸克凭证（在本机终端执行，凭证不会进入仓库或日志）：
+### 获取夸克 Cookie 并完成上传
+
+`kuake` 需要夸克网盘网页登录态中的 `__pus` 与 `__puus` Cookie：
+
+1. 在已登录的浏览器中打开 <https://pan.quark.cn/>（推荐用已登录的夸克浏览器；若开发者工具不可用，可用 Chrome/Edge 登录同一账号）；
+2. 打开开发者工具（macOS `⌥⌘I`，Windows `F12`）→ Network（网络）面板 → 刷新页面；
+3. 点击任意一条发往 `pan.quark.cn` 的请求，在 Request Headers 中复制整行 `Cookie:` 的值（应包含 `__pus=` 和 `__puus=`）；
+4. 把该值粘贴到私密环境变量 `KUAKE_COOKIE`（不要发到聊天、Issue 或写进仓库文件）；
+5. 运行一键脚本：写入 GitHub Secret → 触发工作流 → 等待上传并提取永久目录分享链接 → 写回仓库 Variable `QUARK_SHARE_URL` → 回填官网产品页占位链接（仅本地）：
 
 ```bash
-printf '%s' "$KUAKE_COOKIE" | gh secret set KUAKE_COOKIE -R Haiyuan-Zhang/awu-redactor
+SITE_PAGE_PATH="$HOME/vmshare/awooa/awooaWebnSpaSvr/works/awu-redactor/index.html" \
+  bash scripts/quark-ci-publish.sh 0.1.0
 ```
+
+> 脚本只会把 Cookie 通过 stdin 交给 `gh secret set`，不会输出或落盘。
 
 ## 已知限制
 

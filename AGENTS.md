@@ -1,6 +1,6 @@
-# AGENTS.md — Offline Redactor
+# AGENTS.md — 阿悟脱敏（AWU Redactor）
 
-离线批量文档脱敏软件（DOCX / XLSX / PPTX）。纯 Rust Workspace，自研 Rust 原生 Office 文档引擎 + 本地中文 NER（ONNX）+ egui 桌面端 + CLI，完全离线运行。
+离线批量文档脱敏软件（DOCX / XLSX / PPTX）。纯 Rust Workspace，自研 Rust 原生 Office 文档引擎 + 本地中文 NER（ONNX）+ egui 桌面端 + CLI，完全离线运行。产品中文名统一为「阿悟脱敏」，许可证为 MIT（见根目录 LICENSE / NOTICE）；桌面端与 CLI 共用单一 JSON 配置与 `redactor-runtime` 执行层。
 
 ## 沟通
 
