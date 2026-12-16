@@ -26,13 +26,14 @@ fi
 
 for file in "$@"; do
   echo "uploading $(basename "$file")"
-  "$KUAKE_BIN" upload "$file" "$REMOTE_DIR" >/dev/null
+  "$KUAKE_BIN" upload "$file" "$REMOTE_DIR/$(basename "$file")" >/dev/null
 done
 
-latest_file="$(mktemp)"
+latest_dir="$(mktemp -d)"
+latest_file="$latest_dir/LATEST_VERSION.txt"
 printf '%s\n' "$VERSION" > "$latest_file"
-"$KUAKE_BIN" upload "$latest_file" "$REMOTE_DIR" >/dev/null
-rm -f "$latest_file"
+"$KUAKE_BIN" upload "$latest_file" "$REMOTE_DIR/LATEST_VERSION.txt" >/dev/null
+rm -rf "$latest_dir"
 
 SHARE_URL="${QUARK_SHARE_URL:-}"
 share_output=""
