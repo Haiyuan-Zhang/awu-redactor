@@ -1,0 +1,15 @@
+[package]
+name = "redactor-gui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "阿悟脱敏 (AWU Redactor) desktop GUI sharing the CLI config and engine"
+
+[[bin]]
+name = "awu-redactor-gui"
+path = "src/main.rs"
+
+[dependencies]
+eframe = { version = "=0.35.0", default-features = false, features = ["glow", "default_fonts"] }
+rfd = { version = "=0.18.0", default-features = false }
+redactor-runtime = { path = "../../crates/redactor-runtime" }

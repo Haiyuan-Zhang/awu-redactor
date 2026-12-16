@@ -12,11 +12,13 @@ members = [
     "crates/redactor-onnx",
     "crates/redactor-config",
     "crates/redactor-pipeline",
+    "crates/redactor-runtime",
     "apps/redactor-cli",
+    "apps/redactor-gui",
 ]
 resolver = "2"
 
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
-license = "Apache-2.0"
+license = "MIT"

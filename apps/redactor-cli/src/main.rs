@@ -4,16 +4,19 @@ use std::process::ExitCode;
 use clap::{Parser, Subcommand};
 use redactor_config::{load_dictionary, load_policy, DictionaryConfig, PolicyConfig};
 use redactor_onnx::EspejoNerProvider;
-use redactor_pipeline::{process_batch, FileStatus, RedactionEngine};
-use redactor_recognition::{DictionaryRecognizer, RegexRecognizer};
+use redactor_runtime::{cli_exit_ok, load_settings, run_batch, RunSettings};
 
 #[derive(Debug, Parser)]
 #[command(
-    name = "redactor",
+    name = "awu-redactor",
     version,
-    about = "Offline Office document redaction"
+    about = "阿悟脱敏 — 完全离线的 Office 文档批量脱敏工具（CLI 与 GUI 共用同一配置文件）"
 )]
 struct Cli {
+    /// Single JSON config file shared with the GUI (defaults to embedded config).
+    #[arg(long, global = true)]
+    config: Option<PathBuf>,
+    /// Local NER model directory (overrides config model_dir).
     #[arg(long, global = true)]
     model_dir: Option<PathBuf>,
     #[command(subcommand)]
@@ -27,12 +30,16 @@ enum Command {
         input: PathBuf,
         #[arg(long)]
         output: PathBuf,
+        /// Optional legacy policy-only JSON override.
         #[arg(long)]
         policy: Option<PathBuf>,
+        /// Optional legacy dictionary-only JSON override.
         #[arg(long)]
         dictionary: Option<PathBuf>,
+        /// Override config consistent_batch to true.
         #[arg(long)]
         consistent_batch: bool,
+        /// Treat INCOMPLETE results as exit code 0.
         #[arg(long)]
         allow_incomplete: bool,
     },
@@ -48,28 +55,14 @@ enum Command {
         #[arg(long)]
         allow_incomplete: bool,
     },
-    /// Check local-only runtime prerequisites.
+    /// Check local-only runtime prerequisites and config.
     Doctor,
 }
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
-    match cli.command {
-        Command::Doctor => {
-            println!("offline=true");
-            match &cli.model_dir {
-                Some(model_dir) => match EspejoNerProvider::from_bundle(model_dir) {
-                    Ok(_) => println!("onnx_ner=available"),
-                    Err(error) => {
-                        eprintln!("onnx_ner=unavailable: {error}");
-                        return ExitCode::FAILURE;
-                    }
-                },
-                None => println!("onnx_ner=unavailable_until_local_model_is_selected"),
-            }
-            println!("legacy_engine=minimal-cfb-text-v1");
-            ExitCode::SUCCESS
-        }
+    match &cli.command {
+        Command::Doctor => run_doctor(&cli),
         Command::Process {
             input,
             output,
@@ -77,19 +70,15 @@ fn main() -> ExitCode {
             dictionary,
             consistent_batch,
             allow_incomplete,
-        } => {
-            let policies = load_policies(policy);
-            let dictionary = load_dictionaries(dictionary);
-            run_process(
-                &input,
-                &output,
-                policies,
-                dictionary,
-                consistent_batch,
-                allow_incomplete,
-                cli.model_dir.as_deref(),
-            )
-        }
+        } => match build_settings(
+            &cli,
+            policy.as_deref(),
+            dictionary.as_deref(),
+            *consistent_batch,
+        ) {
+            Ok(settings) => run_process(input, output, &settings, *allow_incomplete),
+            Err(error) => fail(&error),
+        },
         Command::Scan {
             input,
             policy,
@@ -97,98 +86,96 @@ fn main() -> ExitCode {
             consistent_batch,
             allow_incomplete,
         } => {
-            let policies = load_policies(policy);
-            let dictionary = load_dictionaries(dictionary);
+            let settings = match build_settings(
+                &cli,
+                policy.as_deref(),
+                dictionary.as_deref(),
+                *consistent_batch,
+            ) {
+                Ok(settings) => settings,
+                Err(error) => return fail(&error),
+            };
             let temp = match tempfile::tempdir() {
                 Ok(temp) => temp,
-                Err(error) => {
-                    eprintln!("temporary output error: {error}");
-                    return ExitCode::FAILURE;
-                }
+                Err(error) => return fail(&format!("temporary output error: {error}")),
             };
-            run_process(
-                &input,
-                temp.path(),
-                policies,
-                dictionary,
-                consistent_batch,
-                allow_incomplete,
-                cli.model_dir.as_deref(),
-            )
+            run_process(input, temp.path(), &settings, *allow_incomplete)
         }
     }
 }
 
-fn load_policies(path: Option<PathBuf>) -> PolicyConfig {
-    path.map(|path| load_policy(&path))
-        .unwrap_or_else(|| {
-            load_policy(
-                &PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                    .join("../../assets/policies/default.json"),
-            )
-        })
-        .unwrap_or_else(|error| {
-            eprintln!("policy error: {error}");
-            PolicyConfig::default()
-        })
+fn fail(message: &str) -> ExitCode {
+    eprintln!("{message}");
+    ExitCode::FAILURE
 }
 
-fn load_dictionaries(path: Option<PathBuf>) -> DictionaryConfig {
-    path.map(|path| load_dictionary(&path))
-        .unwrap_or_else(|| {
-            load_dictionary(
-                &PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                    .join("../../assets/dictionaries/default.json"),
-            )
-        })
-        .unwrap_or_else(|error| {
-            eprintln!("dictionary error: {error}");
-            DictionaryConfig {
-                version: 1,
-                entries: Vec::new(),
+fn build_settings(
+    cli: &Cli,
+    policy: Option<&Path>,
+    dictionary: Option<&Path>,
+    consistent_batch: bool,
+) -> Result<RunSettings, String> {
+    let mut settings = load_settings(cli.config.as_deref(), cli.model_dir.as_deref())
+        .map_err(|error| format!("config error: {error}"))?;
+    if let Some(policy_path) = policy {
+        let policy: PolicyConfig =
+            load_policy(policy_path).map_err(|error| format!("policy error: {error}"))?;
+        settings.config.policies = policy.policies;
+    }
+    if let Some(dictionary_path) = dictionary {
+        let dictionary: DictionaryConfig = load_dictionary(dictionary_path)
+            .map_err(|error| format!("dictionary error: {error}"))?;
+        settings.config.dictionary = dictionary;
+    }
+    if consistent_batch {
+        settings.config.consistent_batch = true;
+    }
+    Ok(settings)
+}
+
+fn run_doctor(cli: &Cli) -> ExitCode {
+    println!("product=阿悟脱敏");
+    println!("offline=true");
+    let settings = match load_settings(cli.config.as_deref(), cli.model_dir.as_deref()) {
+        Ok(settings) => settings,
+        Err(error) => {
+            eprintln!("config error: {error}");
+            return ExitCode::FAILURE;
+        }
+    };
+    match &settings.config_path {
+        Some(path) => println!("config={}", path.display()),
+        None => println!("config=embedded-default"),
+    }
+    println!("policies={}", settings.config.policies.len());
+    println!(
+        "dictionary_entries={}",
+        settings.config.dictionary.entries.len()
+    );
+    match &settings.model_dir {
+        Some(model_dir) => match EspejoNerProvider::from_bundle(model_dir) {
+            Ok(_) => println!("onnx_ner=available"),
+            Err(error) => {
+                eprintln!("onnx_ner=unavailable: {error}");
+                return ExitCode::FAILURE;
             }
-        })
+        },
+        None => println!("onnx_ner=unavailable_until_local_model_is_selected"),
+    }
+    println!("legacy_engine=minimal-cfb-text-v1");
+    ExitCode::SUCCESS
 }
 
 fn run_process(
     input: &Path,
     output: &Path,
-    policies: PolicyConfig,
-    dictionary: DictionaryConfig,
-    consistent_batch: bool,
+    settings: &RunSettings,
     allow_incomplete: bool,
-    model_dir: Option<&Path>,
 ) -> ExitCode {
-    let inputs = collect_inputs(input);
-    if inputs.is_empty() {
-        eprintln!("no supported input files found");
-        return ExitCode::FAILURE;
-    }
-    if let Err(error) = std::fs::create_dir_all(output) {
-        eprintln!("output error: {error}");
-        return ExitCode::FAILURE;
-    }
-    let provider = match model_dir {
-        Some(model_dir) => match EspejoNerProvider::from_bundle(model_dir) {
-            Ok(provider) => Some(provider),
-            Err(error) => {
-                eprintln!("NER model error: {error}");
-                return ExitCode::FAILURE;
-            }
-        },
-        None => None,
+    let report = match run_batch(input, output, settings) {
+        Ok(report) => report,
+        Err(error) => return fail(&error),
     };
-    let ner_provider = provider
-        .as_ref()
-        .map(|provider| provider as &dyn redactor_recognition::NerProvider);
-    let engine = RedactionEngine::new(
-        RegexRecognizer::default_rules().unwrap(),
-        DictionaryRecognizer::new(dictionary.typed_entries()),
-        ner_provider,
-        policies.policies,
-        consistent_batch,
-    );
-    let report = process_batch(&inputs, output, engine);
     for file in &report.files {
         println!(
             "{} -> {} [{:?}] replacements={}",
@@ -201,48 +188,9 @@ fn run_process(
             eprintln!("  incomplete: {issue}");
         }
     }
-    match report.status() {
-        FileStatus::Pass | FileStatus::Warning => ExitCode::SUCCESS,
-        FileStatus::Incomplete | FileStatus::Error => {
-            if allow_incomplete {
-                ExitCode::SUCCESS
-            } else {
-                ExitCode::FAILURE
-            }
-        }
+    if cli_exit_ok(report.status(), allow_incomplete) {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::FAILURE
     }
-}
-
-fn collect_inputs(path: &Path) -> Vec<PathBuf> {
-    if path.is_file() {
-        return if supported(path) {
-            vec![path.to_path_buf()]
-        } else {
-            Vec::new()
-        };
-    }
-    let mut out = Vec::new();
-    if let Ok(entries) = std::fs::read_dir(path) {
-        for entry in entries.flatten() {
-            let child = entry.path();
-            if child.is_dir() {
-                out.extend(collect_inputs(&child));
-            } else if supported(&child) {
-                out.push(child);
-            }
-        }
-    }
-    out.sort();
-    out
-}
-
-fn supported(path: &Path) -> bool {
-    matches!(
-        path.extension()
-            .and_then(|value| value.to_str())
-            .unwrap_or_default()
-            .to_ascii_lowercase()
-            .as_str(),
-        "docx" | "xlsx" | "pptx" | "doc" | "xls"
-    )
 }

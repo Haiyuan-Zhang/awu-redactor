@@ -1,0 +1,15 @@
+[package]
+name = "redactor-runtime"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Shared headless runner used by the 阿悟脱敏 GUI and CLI"
+
+[dependencies]
+redactor-config = { path = "../redactor-config" }
+redactor-onnx = { path = "../redactor-onnx" }
+redactor-pipeline = { path = "../redactor-pipeline" }
+redactor-recognition = { path = "../redactor-recognition" }
+
+[dev-dependencies]
+tempfile = "=3.27.0"

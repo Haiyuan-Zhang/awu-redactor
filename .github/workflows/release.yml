@@ -1,0 +1,212 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (without leading v), e.g. 0.1.0"
+        required: true
+        default: "0.1.0"
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run workspace tests (excluding GUI binary)
+        run: cargo test --locked --workspace --exclude redactor-gui
+
+  build-macos:
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-15
+          - arch: x64
+            runner: macos-15-intel
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build GUI and CLI
+        run: cargo build --release --locked -p redactor-cli -p redactor-gui
+      - name: Package macOS app and dmg
+        shell: bash
+        run: |
+          VERSION="${{ inputs.version || github.ref_name }}"
+          VERSION="${VERSION#v}"
+          bash scripts/package-macos.sh "$VERSION" "${{ matrix.arch }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ matrix.arch }}
+          path: dist/AwuRedactor-*-macos-${{ matrix.arch }}.dmg
+          if-no-files-found: error
+
+  build-windows:
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: windows-latest
+          - arch: arm64
+            runner: windows-11-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build GUI and CLI
+        shell: pwsh
+        run: cargo build --release --locked -p redactor-cli -p redactor-gui
+      - name: Stage Windows binaries
+        shell: pwsh
+        run: |
+          $stage = "dist/raw-windows-${{ matrix.arch }}"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item target/release/awu-redactor-gui.exe "$stage/awu-redactor-gui.exe"
+          Copy-Item target/release/awu-redactor.exe "$stage/awu-redactor.exe"
+          Copy-Item LICENSE "$stage/LICENSE"
+          Copy-Item NOTICE "$stage/NOTICE"
+          $readme = @"
+          阿悟脱敏 Windows ${{ matrix.arch }} 便携版
+
+          1. 双击 awu-redactor-gui.exe 启动图形界面。
+          2. 命令行程序为 awu-redactor.exe，可与 GUI 共用同一份 JSON 配置文件：
+             awu-redactor.exe --config rules.json process <输入> --output <输出目录>
+          3. 所有处理完全离线，原文件不会被修改。
+          4. 未配置本地 NER 模型时，每个文件会如实标记为 INCOMPLETE。
+          "@
+          Set-Content -Encoding UTF8 -Path "$stage/使用说明.txt" -Value $readme
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw-windows-${{ matrix.arch }}
+          path: dist/raw-windows-${{ matrix.arch }}
+          if-no-files-found: error
+
+  package-windows:
+    needs: build-windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: raw-windows-x64
+          path: raw/x64
+      - uses: actions/download-artifact@v4
+        with:
+          name: raw-windows-arm64
+          path: raw/arm64
+      - name: Build NSIS installers and portable zips
+        shell: pwsh
+        run: |
+          $version = "${{ inputs.version || github.ref_name }}"
+          .\packaging\windows\package.ps1 -Version $version -RawRoot raw -OutDir dist -Architectures x64,arm64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-packages
+          path: |
+            dist/*.exe
+            dist/*.zip
+          if-no-files-found: error
+
+  release:
+    needs: [build-macos, package-windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-arm64
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-x64
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-packages
+          path: dist
+      - name: Checksums and GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION="${{ inputs.version || github.ref_name }}"
+          VERSION="${VERSION#v}"
+          TAG="v${VERSION}"
+          cd dist
+          sha256sum *.dmg *.exe *.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" *.dmg *.exe *.zip SHA256SUMS.txt --clobber
+          else
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "阿悟脱敏 $TAG" --notes-file ../docs/RELEASE_NOTES.md *.dmg *.exe *.zip SHA256SUMS.txt
+          fi
+
+  quark-upload:
+    needs: release
+    runs-on: ubuntu-latest
+    env:
+      KUAKE_COOKIE: ${{ secrets.KUAKE_COOKIE }}
+      QUARK_SHARE_URL: ${{ vars.QUARK_SHARE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-arm64
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-x64
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-packages
+          path: dist
+      - name: Download kuake CLI
+        if: env.KUAKE_COOKIE != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL -o dist/kuake https://github.com/zhangjingwei/kuake_cli/releases/download/v1.6.0/kuake-v1.6.0-linux-amd64
+          chmod +x dist/kuake
+      - name: Upload installers to Quark Cloud Drive
+        if: env.KUAKE_COOKIE != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${{ inputs.version || github.ref_name }}"
+          VERSION="${VERSION#v}"
+          cd dist
+          sha256sum *.dmg *.exe *.zip > SHA256SUMS.txt
+          KUAKE_BIN=./kuake QUARK_REMOTE_DIR="/阿悟脱敏" bash ../scripts/publish-quark.sh "$VERSION" *.dmg *.exe *.zip SHA256SUMS.txt
+      - name: Publish Quark link to summary
+        if: env.KUAKE_COOKIE != ''
+        shell: bash
+        run: |
+          echo "### 夸克网盘目录分享链接" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          cat dist/quark-share-link.txt >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "把该链接写入仓库 Variable \`QUARK_SHARE_URL\`，后续发布将复用同一目录链接。" >> "$GITHUB_STEP_SUMMARY"
+      - name: Notice when Quark secret is missing
+        if: env.KUAKE_COOKIE == ''
+        shell: bash
+        run: |
+          echo "### 夸克网盘上传已跳过" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "未配置仓库 Secret \`KUAKE_COOKIE\`。配置后重新运行本工作流即可上传安装包并生成目录分享链接。" >> "$GITHUB_STEP_SUMMARY"

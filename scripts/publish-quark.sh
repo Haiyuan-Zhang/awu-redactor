@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Upload release artifacts to Quark Cloud Drive and obtain the permanent share link.
+# Requires KUAKE_COOKIE (or KUAKE_PUS/KUAKE_PUUS) in the environment; never prints it.
+# Usage: [KUAKE_BIN=kuake] [QUARK_SHARE_URL=https://pan.quark.cn/s/xxx] \
+#        scripts/publish-quark.sh <version> <files...>
+set -euo pipefail
+
+VERSION="${1:?usage: publish-quark.sh <version> <files...>}"
+shift
+if [ "$#" -eq 0 ]; then
+  echo "no files to upload" >&2
+  exit 2
+fi
+
+KUAKE_BIN="${KUAKE_BIN:-kuake}"
+REMOTE_DIR="${QUARK_REMOTE_DIR:-/阿悟脱敏}"
+if [ -z "${KUAKE_COOKIE:-}" ] && { [ -z "${KUAKE_PUS:-}" ] || [ -z "${KUAKE_PUUS:-}" ]; }; then
+  echo "KUAKE_COOKIE is not configured" >&2
+  exit 2
+fi
+
+"$KUAKE_BIN" user >/dev/null
+if ! "$KUAKE_BIN" info "$REMOTE_DIR" >/dev/null 2>&1; then
+  "$KUAKE_BIN" create "$(basename "$REMOTE_DIR")" "/" >/dev/null 2>&1 || true
+fi
+
+for file in "$@"; do
+  echo "uploading $(basename "$file")"
+  "$KUAKE_BIN" upload "$file" "$REMOTE_DIR" >/dev/null
+done
+
+latest_file="$(mktemp)"
+printf '%s\n' "$VERSION" > "$latest_file"
+"$KUAKE_BIN" upload "$latest_file" "$REMOTE_DIR" >/dev/null
+rm -f "$latest_file"
+
+SHARE_URL="${QUARK_SHARE_URL:-}"
+share_output=""
+if [ -z "$SHARE_URL" ]; then
+  share_output="$("$KUAKE_BIN" share "$REMOTE_DIR" 0 false 2>&1 || true)"
+  SHARE_URL="$(printf '%s' "$share_output" | grep -oE 'https://pan\.quark\.cn/s/[A-Za-z0-9]+' | head -n1 || true)"
+fi
+if [ -z "$SHARE_URL" ]; then
+  echo "failed to create or parse Quark share link" >&2
+  printf '%s\n' "$share_output" | head -n 20 >&2
+  exit 1
+fi
+printf '%s\n' "$SHARE_URL" > dist/quark-share-link.txt
+echo "QUARK_SHARE_URL=$SHARE_URL"

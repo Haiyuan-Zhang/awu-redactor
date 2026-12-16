@@ -3,13 +3,15 @@ name = "redactor-cli"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Offline Redactor batch redaction CLI"
+description = "阿悟脱敏 (AWU Redactor) command-line frontend"
+
+[[bin]]
+name = "awu-redactor"
+path = "src/main.rs"
 
 [dependencies]
 clap = { version = "=4.6.9", features = ["derive"] }
 redactor-config = { path = "../../crates/redactor-config" }
-redactor-core = { path = "../../crates/redactor-core" }
 redactor-onnx = { path = "../../crates/redactor-onnx" }
-redactor-pipeline = { path = "../../crates/redactor-pipeline" }
-redactor-recognition = { path = "../../crates/redactor-recognition" }
+redactor-runtime = { path = "../../crates/redactor-runtime" }
 tempfile = "=3.27.0"

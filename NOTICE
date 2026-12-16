@@ -1,0 +1,18 @@
+阿悟脱敏 (AWU Redactor)
+Copyright (c) 2026 成都悟啊科技有限公司 (阿悟工坊 / AWOOA)
+Licensed under the MIT License. See LICENSE.
+
+This product is an independent implementation. Its OOXML handling design was
+informed by publicly available interfaces and algorithms from the following
+Apache-2.0 projects; no source code was copied verbatim and no endorsement is
+implied:
+
+  - OfficeCLI (https://github.com/iOfficeAI/OfficeCLI), Copyright 2026 OfficeCLI,
+    licensed under Apache-2.0.
+  - Foldly / OfficeCli-rust (https://github.com/RainLib/Foldly),
+    licensed under Apache-2.0.
+
+Release automation optionally invokes the third-party "kuake" CLI
+(https://github.com/zhangjingwei/kuake_cli, AGPL-3.0) as a separate process to
+upload build artifacts to Quark Cloud Drive. It is not linked into or
+distributed with this software.

@@ -4,6 +4,7 @@
 
 # Rust 构建产物
 /target/
+/dist/
 
 # macOS
 .DS_Store
