@@ -1,6 +1,6 @@
 # 阿悟脱敏 —— 桌面端与发行交付记录
 
-> 状态：**GUI/CLI 单一配置与一致性已完成；四平台打包与 GitHub Actions 发布已接入；夸克网盘上传待配置 `KUAKE_COOKIE` Secret；官网产品页仅本地修改、按用户要求暂不部署。**
+> 状态：**GUI/CLI 单一配置与一致性已完成；四平台打包与 GitHub Actions 发布已验证成功（v0.1.0 Release 已产出 6 个安装包 + SHA256SUMS）；夸克网盘上传待配置 `KUAKE_COOKIE` Secret；官网产品页仅本地修改、按用户要求暂不部署。**
 
 ## 已完成
 
@@ -26,20 +26,39 @@
 
 ### 4. 打包与发布
 
-- `scripts/package-macos.sh <version> <arm64|x64>`：生成 `阿悟脱敏.app`（含 GUI 与 CLI 两个可执行文件、Info.plist、LICENSE/NOTICE）并 ad-hoc 签名，输出 `.dmg`（含 Applications 快捷方式与使用说明）。
-- `packaging/windows/installer.nsi` + `packaging/windows/package.ps1`：NSIS 当前用户安装包（`*-setup.exe`）与便携 zip。
-- `.github/workflows/release.yml`：测试 → macOS arm64/x64（`macos-15` / `macos-15-intel`）→ Windows x64/arm64（`windows-latest` / `windows-11-arm`）→ Windows 打包 → GitHub Release（含 SHA256SUMS）→ 夸克网盘上传（条件：配置 `KUAKE_COOKIE` Secret；可选 `QUARK_SHARE_URL` Variable 复用永久目录链接）。
-- `scripts/publish-quark.sh`：上传安装包与版本标记到 `/阿悟脱敏`，未指定 `QUARK_SHARE_URL` 时调用 `kuake share` 生成永久分享链接并写入运行摘要。
+- `scripts/package-macos.sh <version> <arm64|x64> [target-triple]`：生成 `阿悟脱敏.app`（含 GUI 与 CLI 两个可执行文件、Info.plist、LICENSE/NOTICE）并 ad-hoc 签名，输出 `.dmg`（含 Applications 快捷方式与使用说明）。
+- `packaging/windows/installer.nsi`（UTF-8 BOM）+ `packaging/windows/package.ps1`：NSIS 当前用户安装包（`*-setup.exe`）与便携 zip；`makensis` 缺失时直接失败，`SRC_DIR` 传入绝对路径，便携包说明文件命名为 `README.txt` 避免跨平台解压编码问题。
+- `.github/workflows/release.yml`：
+  - `test`：工作区测试（排除 GUI 二进制）。
+  - `build-macos`：单 `macos-15` runner 交叉编译 arm64/x64 并调用打包脚本，上传 `macos-arm64` / `macos-x64` artifact。
+  - `build-windows`：matrix（`windows-latest` x64、`windows-11-arm` arm64）编译并暂存二进制。
+  - `package-windows`：`choco install nsis` 后运行 `package.ps1`，上传 `windows-packages`。
+  - `release`：汇总产物生成 `SHA256SUMS.txt`，创建/更新 GitHub Release。
+  - `quark-upload`：仅当配置 `KUAKE_COOKIE` Secret 时执行，下载 kuake CLI 并调用 `scripts/publish-quark.sh`；未配置时在工作流摘要中给出提示。
+- `scripts/publish-quark.sh`：上传安装包与 `LATEST_VERSION.txt` 到 `/阿悟脱敏`，未指定 `QUARK_SHARE_URL` 时调用 `kuake share` 生成永久分享链接并写入 `dist/quark-share-link.txt`。
+- `scripts/quark-ci-publish.sh`：一键写入 `KUAKE_COOKIE` Secret（stdin 管道，不回显）、触发工作流、轮询等待、从日志提取分享链接并写入仓库 Variable `QUARK_SHARE_URL`，可选回填官网产品页占位符。
 
-### 5. 官网（仅本地仓库）
+### 5. 首次 Actions 验证结果
+
+- 工作流运行 `49818548178`（提交 `5707083`）全部 job 成功：`test`、`build-macos`、`build-windows (x64/arm64)`、`package-windows`、`release`；`quark-upload` 因未配置 Secret 仅执行提示步骤。
+- GitHub Release `v0.1.0` 产物：
+  - `AwuRedactor-0.1.0-macos-arm64.dmg`（9.8 MB）
+  - `AwuRedactor-0.1.0-macos-x64.dmg`（10.8 MB）
+  - `AwuRedactor-0.1.0-windows-x64-setup.exe`（5.9 MB）
+  - `AwuRedactor-0.1.0-windows-x64-portable.zip`（8.7 MB）
+  - `AwuRedactor-0.1.0-windows-arm64-setup.exe`（5.1 MB）
+  - `AwuRedactor-0.1.0-windows-arm64-portable.zip`（8.2 MB）
+  - `SHA256SUMS.txt`
+
+### 6. 官网（仅本地仓库）
 
 - `~/vmshare/awooa/awooaWebnSpaSvr` 新增 `works/awu-redactor/index.html`，并在首页作品橱窗与 `works/index.html` 增加入口；未触碰未提交的 OffiX 改动，未部署到线上（用户明确要求）。
-- 页面主下载按钮指向夸克网盘目录链接（链接在首次配置凭证上传后回填）。
+- 页面主下载按钮指向夸克网盘目录链接（占位符 `__QUARK_SHARE_URL__`，在首次配置凭证上传后由脚本回填）。
 
 ## 已知限制 / 待办
 
 - **夸克凭证**：本机 Quark 浏览器 Cookie 库（`~/Library/Application Support/Quark/Default/Cookies`）中仅发现 `pan.quark.cn` 的 `ctoken`，没有 kuake 需要的 `__pus` / `__puus`，无法自动提取。需用户在已登录的浏览器中打开 `pan.quark.cn` 后，从开发者工具请求头复制 Cookie，通过终端私密输入写入 GitHub Secret `KUAKE_COOKIE`。
+- **夸克上传未执行**：尚未配置 `KUAKE_COOKIE`，安装包目前仅在 GitHub Release 可下载，夸克网盘目录与分享链接尚未生成。
 - **模型未捆绑**：本地 NER 模型许可证未闭合，安装包不含模型；无模型时结果如实标记 `INCOMPLETE`。
 - **安装包未签名/未公证**：macOS 依赖 ad-hoc 签名，Windows 无代码签名，首次运行可能触发系统提示。
-- **Windows 构建未本地验证**：arm64 runner 标签 `windows-11-arm` 与 NSIS 打包需由首次 Actions 运行确认。
 - 官网页面下载链接回填与部署留待夸克链接生成后按用户安排处理。

@@ -96,7 +96,7 @@ jobs:
           3. 所有处理完全离线，原文件不会被修改。
           4. 未配置本地 NER 模型时，每个文件会如实标记为 INCOMPLETE。
           "@
-          Set-Content -Encoding UTF8 -Path "$stage/使用说明.txt" -Value $readme
+          Set-Content -Encoding UTF8 -Path "$stage/README.txt" -Value $readme
       - uses: actions/upload-artifact@v4
         with:
           name: raw-windows-${{ matrix.arch }}
