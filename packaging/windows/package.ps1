@@ -12,11 +12,20 @@ $Nsi = Join-Path $PSScriptRoot "installer.nsi"
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 $OutDir = (Resolve-Path $OutDir).Path
 
-$MakeNsis = Get-Command makensis.exe -ErrorAction SilentlyContinue
+$MakeNsis = $null
+$MakeNsisCommand = Get-Command makensis.exe -ErrorAction SilentlyContinue
+if ($MakeNsisCommand) {
+    $MakeNsis = $MakeNsisCommand.Source
+}
 if (-not $MakeNsis) {
-    foreach ($candidate in @("C:\Program Files (x86)\NSIS\makensis.exe", "C:\Program Files\NSIS\makensis.exe")) {
+    foreach ($candidate in @(
+        "C:\ProgramData\chocolatey\bin\makensis.exe",
+        "C:\ProgramData\chocolatey\lib\nsis\tools\makensis.exe",
+        "C:\Program Files (x86)\NSIS\makensis.exe",
+        "C:\Program Files\NSIS\makensis.exe"
+    )) {
         if (Test-Path $candidate) {
-            $MakeNsis = Get-Item $candidate
+            $MakeNsis = $candidate
             break
         }
     }
