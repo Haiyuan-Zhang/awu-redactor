@@ -11,6 +11,7 @@ $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $Nsi = Join-Path $PSScriptRoot "installer.nsi"
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 $OutDir = (Resolve-Path $OutDir).Path
+$RawRoot = (Resolve-Path $RawRoot).Path
 
 $MakeNsis = $null
 $MakeNsisCommand = Get-Command makensis.exe -ErrorAction SilentlyContinue
