@@ -59,6 +59,6 @@ foreach ($arch in $Architectures) {
         }
         Write-Host "created $setupPath"
     } else {
-        Write-Warning "makensis not found; skipping installer for $arch"
+        throw "makensis.exe not found; install NSIS before packaging Windows installers"
     }
 }

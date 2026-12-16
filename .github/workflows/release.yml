@@ -116,6 +116,9 @@ jobs:
         with:
           name: raw-windows-arm64
           path: raw/arm64
+      - name: Install NSIS
+        shell: pwsh
+        run: choco install nsis --no-progress -y
       - name: Build NSIS installers and portable zips
         shell: pwsh
         run: |
