@@ -50,7 +50,7 @@ foreach ($arch in $Architectures) {
             "/DSRC_DIR=$src",
             "/DOUT_FILE=$setupPath"
         )
-        & $MakeNsis.Source @defines $Nsi
+        & $MakeNsis @defines $Nsi
         if ($LASTEXITCODE -ne 0) {
             throw "makensis failed for $arch (exit code $LASTEXITCODE)"
         }
