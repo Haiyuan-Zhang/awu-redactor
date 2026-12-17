@@ -1,6 +1,6 @@
 # 阿悟文件脱敏工具 —— 桌面端与发行交付记录
 
-> 状态：**GUI/CLI 单一配置与一致性已完成；四平台打包与 GitHub Actions 发布已验证成功（v0.1.0 Release 已产出 6 个安装包 + SHA256SUMS）；夸克网盘上传待配置 `KUAKE_COOKIE` Secret；官网产品页仅本地修改、按用户要求暂不部署。**
+> 状态：**GUI/CLI 单一配置与一致性已完成；四平台打包与 GitHub Actions 发布已验证成功（v0.1.0 Release 已产出 6 个安装包 + SHA256SUMS）；夸克网盘上传与永久目录分享链接已跑通（`https://pan.quark.cn/s/9a69265c4168`，远端目录 `/阿悟文件脱敏工具`）；官网产品页仅本地修改、按用户要求暂不部署。**
 
 ## 已完成
 
@@ -53,12 +53,18 @@
 ### 6. 官网（仅本地仓库）
 
 - `~/vmshare/awooa/awooaWebnSpaSvr` 新增 `works/awu-redactor/index.html`，并在首页作品橱窗与 `works/index.html` 增加入口；未触碰未提交的 OffiX 改动，未部署到线上（用户明确要求）。
-- 页面主下载按钮指向夸克网盘目录链接（占位符 `__QUARK_SHARE_URL__`，在首次配置凭证上传后由脚本回填）。
+- 页面主下载按钮已回填夸克网盘永久目录链接 `https://pan.quark.cn/s/9a69265c4168`，产品名同步改为「阿悟文件脱敏工具」。
+
+### 7. 夸克网盘发布记录
+
+- 已配置 GitHub Secret `KUAKE_COOKIE`（由用户在本机通过 `scripts/set-quark-cookie.sh` 从文本文件提取后写入）；仓库 Variable `QUARK_SHARE_URL=https://pan.quark.cn/s/9a69265c4168`。
+- 工作流 `50095562962` 全部成功：安装包、`LATEST_VERSION.txt`、`SHA256SUMS.txt` 上传到夸克网盘 `/阿悟文件脱敏工具`，并生成永久目录分享链接。
+- 修复了 `scripts/publish-quark.sh` 在 `dist` 工作目录下写链接文件路径错误的问题，并在上传后输出远端目录清单用于核对。
+- 旧命名目录 `/阿悟脱敏` 及旧分享链接 `https://pan.quark.cn/s/4162c890a0c4` 仍保留在网盘中，可手动删除。
 
 ## 已知限制 / 待办
 
-- **夸克凭证**：本机 Quark 浏览器 Cookie 库（`~/Library/Application Support/Quark/Default/Cookies`）中仅发现 `pan.quark.cn` 的 `ctoken`，没有 kuake 需要的 `__pus` / `__puus`，无法自动提取。需用户在已登录的浏览器中打开 `pan.quark.cn` 后，从开发者工具请求头复制 Cookie，通过终端私密输入写入 GitHub Secret `KUAKE_COOKIE`。
-- **夸克上传未执行**：尚未配置 `KUAKE_COOKIE`，安装包目前仅在 GitHub Release 可下载，夸克网盘目录与分享链接尚未生成。
+- **夸克凭证有效期**：`KUAKE_COOKIE` 为浏览器登录 Cookie，过期后上传步骤会失败，需要重新获取并更新 Secret。
 - **模型未捆绑**：本地 NER 模型许可证未闭合，安装包不含模型；无模型时结果如实标记 `INCOMPLETE`。
 - **安装包未签名/未公证**：macOS 依赖 ad-hoc 签名，Windows 无代码签名，首次运行可能触发系统提示。
-- 官网页面下载链接回填与部署留待夸克链接生成后按用户安排处理。
+- 官网页面已回填下载链接并改名，但仍按用户要求仅保留在本地，未部署到线上。
