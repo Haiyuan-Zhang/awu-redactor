@@ -21,7 +21,10 @@ fi
 
 "$KUAKE_BIN" user >/dev/null
 if ! "$KUAKE_BIN" info "$REMOTE_DIR" >/dev/null 2>&1; then
-  "$KUAKE_BIN" create "$(basename "$REMOTE_DIR")" "/" >/dev/null 2>&1 || true
+  if ! "$KUAKE_BIN" create "$(basename "$REMOTE_DIR")" "/" >/dev/null 2>&1; then
+    echo "failed to create remote directory $REMOTE_DIR" >&2
+    exit 1
+  fi
 fi
 
 for file in "$@"; do
@@ -46,5 +49,9 @@ if [ -z "$SHARE_URL" ]; then
   printf '%s\n' "$share_output" | head -n 20 >&2
   exit 1
 fi
-printf '%s\n' "$SHARE_URL" > dist/quark-share-link.txt
+LINK_OUT="${QUARK_LINK_OUT:-dist/quark-share-link.txt}"
+mkdir -p "$(dirname "$LINK_OUT")"
+printf '%s\n' "$SHARE_URL" > "$LINK_OUT"
 echo "QUARK_SHARE_URL=$SHARE_URL"
+echo "remote listing for $REMOTE_DIR:"
+"$KUAKE_BIN" list "$REMOTE_DIR" || true

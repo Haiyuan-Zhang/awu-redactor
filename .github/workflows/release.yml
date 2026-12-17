@@ -203,7 +203,7 @@ jobs:
           VERSION="${VERSION#v}"
           cd dist
           sha256sum *.dmg *.exe *.zip > SHA256SUMS.txt
-          KUAKE_BIN=./kuake QUARK_REMOTE_DIR="/阿悟脱敏" bash ../scripts/publish-quark.sh "$VERSION" *.dmg *.exe *.zip SHA256SUMS.txt
+          KUAKE_BIN=./kuake QUARK_REMOTE_DIR="/阿悟脱敏" QUARK_LINK_OUT=quark-share-link.txt bash ../scripts/publish-quark.sh "$VERSION" *.dmg *.exe *.zip SHA256SUMS.txt
       - name: Publish Quark link to summary
         if: env.KUAKE_COOKIE != ''
         shell: bash
