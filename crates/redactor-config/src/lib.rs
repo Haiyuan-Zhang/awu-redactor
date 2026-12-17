@@ -85,7 +85,7 @@ impl DictionaryConfig {
     }
 }
 
-/// Single configuration file shared by 阿悟脱敏 GUI and CLI.
+/// Single configuration file shared by 阿悟文件脱敏工具 GUI and CLI.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AppConfig {
     pub version: u32,

@@ -3,7 +3,7 @@ name = "redactor-cli"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "阿悟脱敏 (AWU Redactor) command-line frontend"
+description = "阿悟文件脱敏工具 (AWU Redactor) command-line frontend"
 
 [[bin]]
 name = "awu-redactor"

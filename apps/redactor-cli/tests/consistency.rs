@@ -78,6 +78,6 @@ fn help_shows_product_name_and_shared_config_option() {
         .unwrap();
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(output.status.success());
-    assert!(stdout.contains("阿悟脱敏"));
+    assert!(stdout.contains("阿悟文件脱敏工具"));
     assert!(stdout.contains("--config"));
 }

@@ -1,4 +1,4 @@
-# 阿悟脱敏（AWU Redactor）
+# 阿悟文件脱敏工具（AWU Redactor）
 
 > 完全离线、本地处理的 Office 文档批量脱敏工具 —— 图形界面与命令行共用同一份配置文件、同一套脱敏内核，同一配置下输出结果逐字节一致。
 
@@ -35,7 +35,7 @@
 
 ## 图形界面
 
-启动「阿悟脱敏」后：
+启动「阿悟文件脱敏工具」后：
 
 1. 选择配置文件（或使用内嵌默认配置）；
 2. 选择待处理的文件/目录与输出目录；
@@ -52,7 +52,7 @@ awu-redactor --config rules.json process ./待处理 --output ./脱敏结果 --a
 awu-redactor --config rules.json scan ./待处理        # 输出到临时目录，不改原文件
 ```
 
-macOS 安装包内的命令行路径：`/Applications/阿悟脱敏.app/Contents/MacOS/awu-redactor`。
+macOS 安装包内的命令行路径：`/Applications/阿悟文件脱敏工具.app/Contents/MacOS/awu-redactor`。
 
 ### 状态与退出码
 
@@ -115,7 +115,7 @@ bash scripts/package-macos.sh 0.1.0 arm64
 1. 运行工作区测试；
 2. 在 macOS 与 Windows 的 Intel/ARM 四个平台构建 GUI + CLI；
 3. 生成 macOS `.dmg`、Windows NSIS 安装包与便携 zip，发布到 GitHub Release；
-4. 若配置了仓库 Secret `KUAKE_COOKIE`，通过 `kuake` CLI 上传最新安装包到夸克网盘 `/阿悟脱敏` 并生成/复用永久目录分享链接；把生成的链接写入仓库 Variable `QUARK_SHARE_URL` 后，后续发布复用同一链接。
+4. 若配置了仓库 Secret `KUAKE_COOKIE`，通过 `kuake` CLI 上传最新安装包到夸克网盘 `/阿悟文件脱敏工具` 并生成/复用永久目录分享链接；把生成的链接写入仓库 Variable `QUARK_SHARE_URL` 后，后续发布复用同一链接。
 
 ### 获取夸克 Cookie 并完成上传
 

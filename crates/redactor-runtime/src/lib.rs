@@ -1,4 +1,4 @@
-//! Shared headless execution layer for 阿悟脱敏 GUI and CLI.
+//! Shared headless execution layer for 阿悟文件脱敏工具 GUI and CLI.
 //!
 //! Both frontends load the same single-file `AppConfig` and call
 //! [`run_batch`] here, so identical configuration produces identical output.

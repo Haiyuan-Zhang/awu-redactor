@@ -13,7 +13,7 @@ if [ "$#" -eq 0 ]; then
 fi
 
 KUAKE_BIN="${KUAKE_BIN:-kuake}"
-REMOTE_DIR="${QUARK_REMOTE_DIR:-/阿悟脱敏}"
+REMOTE_DIR="${QUARK_REMOTE_DIR:-/阿悟文件脱敏工具}"
 if [ -z "${KUAKE_COOKIE:-}" ] && { [ -z "${KUAKE_PUS:-}" ] || [ -z "${KUAKE_PUUS:-}" ]; }; then
   echo "KUAKE_COOKIE is not configured" >&2
   exit 2

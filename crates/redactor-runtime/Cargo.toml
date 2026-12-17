@@ -3,7 +3,7 @@ name = "redactor-runtime"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Shared headless runner used by the 阿悟脱敏 GUI and CLI"
+description = "Shared headless runner used by the 阿悟文件脱敏工具 GUI and CLI"
 
 [dependencies]
 redactor-config = { path = "../redactor-config" }

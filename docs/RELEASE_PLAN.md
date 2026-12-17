@@ -1,4 +1,4 @@
-# 阿悟脱敏 —— 桌面端与发行交付记录
+# 阿悟文件脱敏工具 —— 桌面端与发行交付记录
 
 > 状态：**GUI/CLI 单一配置与一致性已完成；四平台打包与 GitHub Actions 发布已验证成功（v0.1.0 Release 已产出 6 个安装包 + SHA256SUMS）；夸克网盘上传待配置 `KUAKE_COOKIE` Secret；官网产品页仅本地修改、按用户要求暂不部署。**
 
@@ -6,7 +6,7 @@
 
 ### 1. 产品命名与许可证
 
-- 软件中文名统一为 **阿悟脱敏**（AWU Redactor），CLI `--help`、GUI 窗口标题、安装包与 README 均已更新。
+- 软件中文名统一为 **阿悟文件脱敏工具**（AWU Redactor），CLI `--help`、GUI 窗口标题、安装包与 README 均已更新。
 - 许可证切换为 **MIT**：新增根目录 `LICENSE`；`Cargo.toml` 的 `license = "MIT"`；新增 `NOTICE` 记录上游 Apache-2.0 参考项目与发布期使用的第三方 kuake CLI（独立进程、不随软件分发）。
 - 上游参考仍为「参考后重写/自研」，未复制上游源码；`docs/LICENSE_AUDIT.md` 的逐文件登记规则不变。
 
@@ -19,14 +19,14 @@
 
 ### 3. 图形界面
 
-- 新增 `apps/redactor-gui`（eframe/egui 0.35，glow 后端，`rfd` 文件对话框），二进制 `awu-redactor-gui`，窗口标题与界面均为「阿悟脱敏」。
+- 新增 `apps/redactor-gui`（eframe/egui 0.35，glow 后端，`rfd` 文件对话框），二进制 `awu-redactor-gui`，窗口标题与界面均为「阿悟文件脱敏工具」。
 - 界面功能：选择/恢复配置文件、输入文件或目录、输出目录、后台线程执行、逐文件状态与替换数量/未完成原因展示、汇总统计。
 - 自动加载系统 CJK 字体（macOS STHeiti、Windows 微软雅黑/黑体），无打包字体下载。
 - 本地已在 macOS arm64 编译、启动并截屏确认中文界面渲染正常。
 
 ### 4. 打包与发布
 
-- `scripts/package-macos.sh <version> <arm64|x64> [target-triple]`：生成 `阿悟脱敏.app`（含 GUI 与 CLI 两个可执行文件、Info.plist、LICENSE/NOTICE）并 ad-hoc 签名，输出 `.dmg`（含 Applications 快捷方式与使用说明）。
+- `scripts/package-macos.sh <version> <arm64|x64> [target-triple]`：生成 `阿悟文件脱敏工具.app`（含 GUI 与 CLI 两个可执行文件、Info.plist、LICENSE/NOTICE）并 ad-hoc 签名，输出 `.dmg`（含 Applications 快捷方式与使用说明）。
 - `packaging/windows/installer.nsi`（UTF-8 BOM）+ `packaging/windows/package.ps1`：NSIS 当前用户安装包（`*-setup.exe`）与便携 zip；`makensis` 缺失时直接失败，`SRC_DIR` 传入绝对路径，便携包说明文件命名为 `README.txt` 避免跨平台解压编码问题。
 - `.github/workflows/release.yml`：
   - `test`：工作区测试（排除 GUI 二进制）。
@@ -35,7 +35,7 @@
   - `package-windows`：`choco install nsis` 后运行 `package.ps1`，上传 `windows-packages`。
   - `release`：汇总产物生成 `SHA256SUMS.txt`，创建/更新 GitHub Release。
   - `quark-upload`：仅当配置 `KUAKE_COOKIE` Secret 时执行，下载 kuake CLI 并调用 `scripts/publish-quark.sh`；未配置时在工作流摘要中给出提示。
-- `scripts/publish-quark.sh`：上传安装包与 `LATEST_VERSION.txt` 到 `/阿悟脱敏`，未指定 `QUARK_SHARE_URL` 时调用 `kuake share` 生成永久分享链接并写入 `dist/quark-share-link.txt`。
+- `scripts/publish-quark.sh`：上传安装包与 `LATEST_VERSION.txt` 到 `/阿悟文件脱敏工具`，未指定 `QUARK_SHARE_URL` 时调用 `kuake share` 生成永久分享链接并写入 `dist/quark-share-link.txt`。
 - `scripts/quark-ci-publish.sh`：一键写入 `KUAKE_COOKIE` Secret（stdin 管道，不回显）、触发工作流、轮询等待、从日志提取分享链接并写入仓库 Variable `QUARK_SHARE_URL`，可选回填官网产品页占位符。
 
 ### 5. 首次 Actions 验证结果

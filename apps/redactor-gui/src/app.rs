@@ -97,7 +97,7 @@ impl eframe::App for AwuRedactorApp {
                 .auto_shrink([false, false])
                 .show(ui, |ui| {
                     ui.add_space(4.0);
-                    ui.heading(RichText::new("阿悟脱敏").size(28.0).color(ACCENT));
+                    ui.heading(RichText::new("阿悟文件脱敏工具").size(28.0).color(ACCENT));
                     ui.label(
                         RichText::new("完全离线 · 本地处理 · DOCX / XLSX / PPTX（兼容 .doc / .xls）")
                             .color(MUTED),
@@ -124,7 +124,7 @@ impl AwuRedactorApp {
             ui.label(RichText::new("1. 配置文件").strong().size(17.0));
             if ui.button("选择配置文件…").clicked() {
                 if let Some(path) = rfd::FileDialog::new()
-                    .add_filter("阿悟脱敏配置 (JSON)", &["json"])
+                    .add_filter("阿悟文件脱敏工具配置 (JSON)", &["json"])
                     .pick_file()
                 {
                     self.set_config(Some(path));

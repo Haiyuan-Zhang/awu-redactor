@@ -10,7 +10,7 @@ use redactor_runtime::{cli_exit_ok, load_settings, run_batch, RunSettings};
 #[command(
     name = "awu-redactor",
     version,
-    about = "阿悟脱敏 — 完全离线的 Office 文档批量脱敏工具（CLI 与 GUI 共用同一配置文件）"
+    about = "阿悟文件脱敏工具 — 完全离线的 Office 文档批量脱敏工具（CLI 与 GUI 共用同一配置文件）"
 )]
 struct Cli {
     /// Single JSON config file shared with the GUI (defaults to embedded config).
@@ -134,7 +134,7 @@ fn build_settings(
 }
 
 fn run_doctor(cli: &Cli) -> ExitCode {
-    println!("product=阿悟脱敏");
+    println!("product=阿悟文件脱敏工具");
     println!("offline=true");
     let settings = match load_settings(cli.config.as_deref(), cli.model_dir.as_deref()) {
         Ok(settings) => settings,
