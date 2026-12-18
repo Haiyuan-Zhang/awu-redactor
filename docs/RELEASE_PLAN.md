@@ -1,6 +1,6 @@
 # 阿悟文件脱敏工具 —— 桌面端与发行交付记录
 
-> 状态：**GUI/CLI 单一配置与一致性已完成；四平台打包与 GitHub Actions 发布已验证成功（v0.1.0 Release 已产出 6 个安装包 + SHA256SUMS）；夸克网盘上传与永久目录分享链接已跑通（`https://pan.quark.cn/s/9a69265c4168`，远端目录 `/阿悟文件脱敏工具`）；官网产品页仅本地修改、按用户要求暂不部署。**
+> 状态：**GUI/CLI 单一配置与一致性已完成；四平台打包与 GitHub Actions 发布已验证成功（v0.1.0 Release 已产出 6 个安装包 + SHA256SUMS）；夸克网盘上传与永久目录分享链接已跑通（`https://pan.quark.cn/s/9a69265c4168`，远端目录 `/阿悟文件脱敏工具`）；官网产品页已部署上线（https://www.awooa.com/works/awu-redactor/，2026-12-18 核验通过）。**
 
 ## 已完成
 
@@ -67,4 +67,4 @@
 - **夸克凭证有效期**：`KUAKE_COOKIE` 为浏览器登录 Cookie，过期后上传步骤会失败，需要重新获取并更新 Secret。
 - **模型未捆绑**：本地 NER 模型许可证未闭合，安装包不含模型；无模型时结果如实标记 `INCOMPLETE`。
 - **安装包未签名/未公证**：macOS 依赖 ad-hoc 签名，Windows 无代码签名，首次运行可能触发系统提示。
-- 官网页面已回填下载链接并改名，但仍按用户要求仅保留在本地，未部署到线上。
+- 官网已部署：2026-12-18 上传 `index.html`、`works/index.html`、`works/awu-redactor/index.html` 到生产机 `/opt/www`（部署前备份 `/home/awooa/www-backup-20261218-rename.tgz`），线上核验新名称、夸克链接与 200 状态均正常，线上文件与本地逐字节一致。
