@@ -4,7 +4,7 @@
 
 - 出品：成都悟啊科技有限公司（阿悟工坊 / AWOOA）
 - 许可证：[MIT](LICENSE)
-- 官网产品页：阿悟工坊官网 `/works/awu-redactor/`（本地仓库 `awooaWebnSpaSvr`）
+- 官网产品页：https://www.awooa.com/works/awu-redactor/
 
 ## 特性
 
@@ -29,7 +29,7 @@
 | Windows | arm64 | `AwuRedactor-<版本>-windows-arm64-setup.exe`、`...-portable.zip` |
 
 - GitHub Releases：https://github.com/Haiyuan-Zhang/awu-redactor/releases
-- 夸克网盘最新安装包目录：在仓库配置好 `KUAKE_COOKIE` Secret 后，由 Release 工作流上传并生成永久目录分享链接；链接记录在 Actions 运行摘要与官网产品页。
+- 夸克网盘最新安装包目录（永久分享链接）：https://pan.quark.cn/s/9a69265c4168 （Release 工作流上传后写入仓库 Variable `QUARK_SHARE_URL` 复用同一链接）
 
 > 安装包未做 Apple Developer ID 公证与 Windows 代码签名，首次打开请按包内「使用说明」放行。
 
@@ -124,15 +124,16 @@ bash scripts/package-macos.sh 0.1.0 arm64
 1. 在已登录的浏览器中打开 <https://pan.quark.cn/>（推荐用已登录的夸克浏览器；若开发者工具不可用，可用 Chrome/Edge 登录同一账号）；
 2. 打开开发者工具（macOS `⌥⌘I`，Windows `F12`）→ Network（网络）面板 → 刷新页面；
 3. 点击任意一条发往 `pan.quark.cn` 的请求，在 Request Headers 中复制整行 `Cookie:` 的值（应包含 `__pus=` 和 `__puus=`）；
-4. 把该值粘贴到私密环境变量 `KUAKE_COOKIE`（不要发到聊天、Issue 或写进仓库文件）；
-5. 运行一键脚本：写入 GitHub Secret → 触发工作流 → 等待上传并提取永久目录分享链接 → 写回仓库 Variable `QUARK_SHARE_URL` → 回填官网产品页占位链接（仅本地）：
+4. 把整行 Cookie 文本保存到 `~/quark-cookie.txt`（不要发到聊天、Issue 或写进仓库文件）；
+5. 运行脚本：从文件提取 Cookie 后清空并删除该文件，再写入 GitHub Secret → 触发工作流 → 等待上传并提取永久目录分享链接 → 写回仓库 Variable `QUARK_SHARE_URL` → 回填官网产品页链接：
 
 ```bash
-SITE_PAGE_PATH="$HOME/vmshare/awooa/awooaWebnSpaSvr/works/awu-redactor/index.html" \
-  bash scripts/quark-ci-publish.sh 0.1.0
+bash scripts/set-quark-cookie.sh
+# 或指定文件路径：bash scripts/set-quark-cookie.sh ~/Desktop/cookie.txt
+# 只校验能否提取、不提交：bash scripts/set-quark-cookie.sh ~/quark-cookie.txt --dry-run
 ```
 
-> 脚本只会把 Cookie 通过 stdin 交给 `gh secret set`，不会输出或落盘。
+> 脚本把 Cookie 通过 stdin 交给 `gh secret set`，不会打印到终端；读取成功后删除本地 Cookie 文件。也可直接以 `KUAKE_COOKIE` 环境变量运行 `scripts/quark-ci-publish.sh`。
 
 ## 已知限制
 
